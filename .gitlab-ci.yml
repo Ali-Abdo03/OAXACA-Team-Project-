@@ -1,4 +1,3 @@
-#ci pipeline cycle
 
 stages:
   - build
