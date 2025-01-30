@@ -21,3 +21,5 @@ TODO:
     Import the script into your MySQL database using MySQL Workbench or any MySQL client.
     The script will create the necessary tables and populate them with the menu data automatically.
     Once imported, the database will be ready to use with the pre-populated menu items for your development environment.
+
+30/0/2025: Chris - Created MenuController class and its test class. Written out the first parts of the class and 4 JUnit tests.
