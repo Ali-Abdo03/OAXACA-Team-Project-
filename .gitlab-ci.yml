@@ -34,4 +34,3 @@ spotbugs:
   script:
     - cd TeamProject07
     - mvn spotbugs:check
-
