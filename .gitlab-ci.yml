@@ -1,0 +1,36 @@
+stages:
+  - build
+  - test
+  - jacoco
+  - checkstyle
+  - spotbugs
+
+build:
+  stage: build
+  script: 
+    - cd TeamProject07
+    - mvn compile
+
+test:
+  stage: test
+  script:
+    - cd TeamProject07
+    - mvn test
+
+jacoco:
+  stage: jacoco
+  script:
+    - cd TeamProject07
+    - mvn verify
+
+checkstyle:
+  stage: checkstyle
+  script: 
+  - cd TeamProject07
+  - mvn checkstyle:check
+
+spotbugs:
+  stage: spotbugs
+  script:
+    - cd TeamProject07
+    - mvn spotbugs:check
