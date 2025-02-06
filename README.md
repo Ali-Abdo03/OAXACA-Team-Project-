@@ -23,3 +23,5 @@ TODO:
     Once imported, the database will be ready to use with the pre-populated menu items for your development environment.
 
 30/0/2025: Chris - Created MenuController class and its test class. Written out the first parts of the class and 4 JUnit tests.
+
+03/02/2025: Emre - Created MenuFilter class to filter menu items by category and price range. Also created its test class with 4 JUnit tests.
