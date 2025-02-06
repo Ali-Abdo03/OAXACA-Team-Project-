@@ -38,10 +38,10 @@ public class MenuItem {
   /**
    * Enum representing different menu item categories.
    */
-  
   public enum Category {
-        STARTER, MAIN, DRINK
+   Mains, Drinks, Sides
   }
+
 
   public MenuItem() {}
 
