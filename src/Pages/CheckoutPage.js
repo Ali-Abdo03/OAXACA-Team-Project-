@@ -1,5 +1,6 @@
 // CheckoutPage.js
 import React from "react";
+import '.././styles.css';
 
 const CheckoutPage = ({ cart }) => {
   const total = cart.reduce((sum, item) => sum + item.price, 0);
