@@ -1,14 +1,29 @@
 // MenuPage.js
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import '.././styles.css';
 
 const MenuPage = () => {
-  const [cart, setCart] = useState([]);
+  const [cart, setCart] = useState(() => {
+    return JSON.parse(localStorage.getItem("cart")) || [];
+  });
+
   const navigate = useNavigate();
 
+  useEffect(() => {
+    localStorage.setItem("cart", JSON.stringify(cart));
+  }, [cart]);
+
   const addToCart = (item) => {
-    setCart((prevCart) => [...prevCart, item]);
+    setCart((prevCart) => {
+      const existingItem = prevCart.find((cartItem) => cartItem.name === item.name);
+      if (existingItem) {
+        return prevCart.map((cartItem) =>
+          cartItem.name === item.name ? { ...cartItem, quantity: cartItem.quantity + 1 } : cartItem
+        );
+      }
+      return [...prevCart, { ...item, quantity: 1 }];
+    });
   };
 
   return (
@@ -18,26 +33,14 @@ const MenuPage = () => {
       </header>
 
       <main className="p-6">
-        <section className="mb-10">
-          <h2 className="text-3xl font-semibold mb-4">Starters</h2>
-          {menuItems.starters.map((item, index) => (
-            <MenuItem key={index} item={item} addToCart={addToCart} />
-          ))}
-        </section>
-
-        <section className="mb-10">
-          <h2 className="text-3xl font-semibold mb-4">Mains</h2>
-          {menuItems.mains.map((item, index) => (
-            <MenuItem key={index} item={item} addToCart={addToCart} />
-          ))}
-        </section>
-
-        <section>
-          <h2 className="text-3xl font-semibold mb-4">Desserts</h2>
-          {menuItems.desserts.map((item, index) => (
-            <MenuItem key={index} item={item} addToCart={addToCart} />
-          ))}
-        </section>
+        {["starters", "mains", "desserts"].map((category) => (
+          <section key={category} className="mb-10">
+            <h2 className="text-3xl font-semibold mb-4">{category.charAt(0).toUpperCase() + category.slice(1)}</h2>
+            {menuItems[category].map((item, index) => (
+              <MenuItem key={index} item={item} addToCart={addToCart} />
+            ))}
+          </section>
+        ))}
 
         <button
           onClick={() => navigate("/checkout")}
