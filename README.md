@@ -2,6 +2,9 @@
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
+
+To set up the frontend, do the following, first clone this repositary on your device, then using "git checkout frontend" to switch to the relevent branch, then do npm install to install the required dependencies, finally do "npm start" to load localhost 3000 to see the actual website.
+
 ## Available Scripts
 
 In the project directory, you can run:
