@@ -34,7 +34,30 @@ class OrderTest {
 	    assertEquals(0.0, order.getTotalPrice());  // Assert the total price is 0, since no items are added
 	    assertTrue(order.getItems().isEmpty());  // Assert that the order's item list is empty
 	}
-
+ 
+	@Test
+	void testIdField() {
+		Order order = new Order();
+		order.setId(2L);
+		
+		assertEquals(2L, order.getId());
+	}
+	
+	@Test
+	void testOrderDate() {
+		Order order = new Order();
+		order.setOrderDate("abcd");
+		
+		assertEquals("abcd", order.getOrderDate());
+	}
+	
+	@Test
+	void testTotalPrice() {
+		Order order = new Order();
+		order.setTotalPrice(2.50);
+		
+		assertEquals(2.50, order.getTotalPrice());
+	}
 
     @Test
     void testOrderWithItems() {

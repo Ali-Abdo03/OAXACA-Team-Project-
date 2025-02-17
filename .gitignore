@@ -147,3 +147,6 @@ tags
 [._]*.un~
 
 # End of https://www.toptal.com/developers/gitignore/api/maven,java,linux,eclipse,vim
+
+# Backend database
+TeamProject07/database*
