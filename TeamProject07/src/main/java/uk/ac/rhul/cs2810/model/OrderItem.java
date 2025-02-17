@@ -1,7 +1,9 @@
 package uk.ac.rhul.cs2810.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -20,37 +22,50 @@ import jakarta.persistence.ManyToOne;
 public class OrderItem {
 
   @Id
-  @GeneratedValue
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
   @ManyToOne
-  @JoinColumn(name = "order_id")
+  @JoinColumn(name = "order_id", nullable = false)
   private Order order;
 
   @ManyToOne
-  @JoinColumn(name = "menu_item_id")
+  @JoinColumn(name = "menu_item_id", nullable = false)
   private MenuItem menuItem;
 
+  @Column(nullable = false)
   private Integer quantity;
+  
+  @Column(nullable = false)
+  private Double price;
+  
+  public double getPrice() {
+    return price;
+  }
+
+  public void setPrice(double price) {
+    this.price = price;
+  }
 
   /**
    * Default OrderItem constructor for JPA.
    */
+  
   public OrderItem() {
-
   }
 
   /**
    * Constructor to create a new {@code OrderItem} with specified values.
    *
-   * @param order the Order for this item.
    * @param menuItem the MenuItem for this item.
    * @param quantity the quantity of the item ordered.
    */
-  public OrderItem(Order order, MenuItem menuItem, Integer quantity) {
+  
+  public OrderItem(Order order, MenuItem menuItem, int quantity) {
     this.order = order;
     this.menuItem = menuItem;
     this.quantity = quantity;
+    this.price = menuItem.getPrice();
   }
 
   /**
@@ -58,6 +73,7 @@ public class OrderItem {
    *
    * @return the ID of the order item.
    */
+  
   public Long getId() {
     return id;
   }
@@ -67,6 +83,7 @@ public class OrderItem {
    *
    * @param id the ID of the order item.
    */
+  
   public void setId(Long id) {
     this.id = id;
   }
@@ -76,6 +93,7 @@ public class OrderItem {
    *
    * @return the Order for this item.
    */
+  
   public Order getOrder() {
     return order;
   }
@@ -85,6 +103,7 @@ public class OrderItem {
    *
    * @param order the Order for this item.
    */
+  
   public void setOrder(Order order) {
     this.order = order;
   }
@@ -94,6 +113,7 @@ public class OrderItem {
    *
    * @return the MenuItem for this order item.
    */
+  
   public MenuItem getMenuItem() {
     return menuItem;
   }
@@ -103,6 +123,7 @@ public class OrderItem {
    *
    * @param menuItem the MenuItem for this order item.
    */
+  
   public void setMenuItem(MenuItem menuItem) {
     this.menuItem = menuItem;
   }
@@ -112,6 +133,7 @@ public class OrderItem {
    *
    * @return the quantity of the item.
    */
+  
   public int getQuantity() {
     return quantity;
   }
@@ -121,6 +143,7 @@ public class OrderItem {
    *
    * @param quantity the quantity to set of the menu item ordered.
    */
+  
   public void setQuantity(Integer quantity) {
     if (quantity < 0) {
       throw new IllegalArgumentException("Quantity cannot be negative");

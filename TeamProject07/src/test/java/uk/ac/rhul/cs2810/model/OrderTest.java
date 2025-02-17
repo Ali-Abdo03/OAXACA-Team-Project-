@@ -1,9 +1,10 @@
 package uk.ac.rhul.cs2810.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import java.sql.Timestamp;
-import org.junit.jupiter.api.BeforeEach;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -17,45 +18,42 @@ import org.junit.jupiter.api.Test;
  *          failure and refactoring of @version 1.0
  */
 
-public class OrderTest {
+class OrderTest {
 
-  private Order order;
+	@Test
+	void testOrderCreation() {
+	    // Create an empty list of OrderItems
+	    List<OrderItem> items = new ArrayList<>();
+	    
+	    // Create a test order with no items
+	    Order order = new Order("2024-02-14", items);
+	    
+	    // Test initial values
+	    assertNotNull(order);  // Assert the order is not null
+	    assertEquals("2024-02-14", order.getOrderDate());  // Assert the order date
+	    assertEquals(0.0, order.getTotalPrice());  // Assert the total price is 0, since no items are added
+	    assertTrue(order.getItems().isEmpty());  // Assert that the order's item list is empty
+	}
 
-  @BeforeEach
-  void setUp() {
-    order = new Order();
-  }
 
-  /**
-   * Test the default constructor to check Id & OrderDate intial null values .
-   */
-  @Test
-  void testDefaultConstructor() {
-    // Test 1
-    assertNull(order.getId(), "Id should be null");
-    assertNull(order.getOrderDate(), "OrderDate should be null");
-  }
+    @Test
+    void testOrderWithItems() {
+        // Create a menu item
+        MenuItem menuItem = new MenuItem("Pizza", MenuItem.Category.Mains, 10.99, "Delicious pizza");
+        
+        // Create an order
+        Order order = new Order("2024-02-14", new ArrayList<>());  // Create an empty order
+        
+        // Create an order item and associate it with the order
+        OrderItem orderItem = new OrderItem(order, menuItem, 2);  // Pass the order object here
+        
+        // Add the order item to the order's items list
+        order.getItems().add(orderItem);
 
-  /**
-   * Test the setter method for ID.
-   */
-  @Test
-  void testSetId() {
-    // Test 2
-    Long expectedId = 7L;
-    order.setId(expectedId);
-    assertEquals(expectedId, order.getId());
-  }
-
-  /**
-   * Test the getter & setter method for OrderDate.
-   */
-  @Test
-  void testOrderDate() {
-    // Test 3 *Uses fixed Timestamp to avoid time results differing.
-    Timestamp expectedDate = Timestamp.valueOf("2025-02-07 9:00:00");
-    order.setOrderDate(expectedDate);
-    assertEquals(expectedDate, order.getOrderDate());
-  }
+        // Test order with items
+        assertNotNull(order);
+        assertEquals(1, order.getItems().size());
+        assertEquals(0.0, order.getTotalPrice()); // Initial price is 0 until calculated by controller
+    }
 }
 
