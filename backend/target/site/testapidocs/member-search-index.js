@@ -1,1 +1,0 @@
-memberSearchIndex = [{"p":"uk.ac.rhul.cs2810","c":"MenuApplicationTest","l":"MenuApplicationTest()","u":"%3Cinit%3E()"},{"p":"uk.ac.rhul.cs2810.model","c":"MenuItemTest","l":"MenuItemTest()","u":"%3Cinit%3E()"}];updateSearchResults();
