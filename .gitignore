@@ -1,17 +1,45 @@
-/target/
+# Frontend
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+frontend/react-team-project/node_modules
+frontend/react-team-project/.pnp
+.pnp.js
+frontend/react-team-project/node_modules/
+
+# testing
+frontend/react-team-project/coverage
+
+# production
+frontend/react-team-project/build
+
+# misc
+.DS_Store
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Backend
+
+backend/target/
 
 ### Eclipse ###
-.metadata
-bin/
-tmp/
-*.tmp
-*.bak
-*.swp
-*~.nib
-local.properties
-.settings/
-.loadpath
-.recommenders
+backend/.metadata
+backend/bin/
+backend/tmp/
+backend/*.tmp
+backend/*.bak
+backend/*.swp
+backend/*~.nib
+backend/local.properties
+backend/.settings/
+backend/.loadpath
+backend/.recommenders
 
 # External tool builders
 .externalToolBuilders/
@@ -108,7 +136,7 @@ replay_pid*
 .nfs*
 
 ### Maven ###
-target/
+backend/target/
 pom.xml.tag
 pom.xml.releaseBackup
 pom.xml.versionsBackup
@@ -116,9 +144,9 @@ pom.xml.next
 release.properties
 dependency-reduced-pom.xml
 buildNumber.properties
-.mvn/timing.properties
+backend/.mvn/timing.properties
 # https://github.com/takari/maven-wrapper#usage-without-binary-jar
-.mvn/wrapper/maven-wrapper.jar
+backend/.mvn/wrapper/maven-wrapper.jar
 
 # Eclipse m2e generated files
 # Eclipse Core
@@ -148,5 +176,3 @@ tags
 
 # End of https://www.toptal.com/developers/gitignore/api/maven,java,linux,eclipse,vim
 
-# Backend database
-TeamProject07/database*

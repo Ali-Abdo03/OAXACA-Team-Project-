@@ -8,29 +8,29 @@ stages:
 build:
   stage: build
   script: 
-    - cd TeamProject07
+    - cd backend
     - mvn compile
 
 test:
   stage: test
   script:
-    - cd TeamProject07
+    - cd backend
     - mvn test -Djava.awt.headless=true
 
 jacoco:
   stage: jacoco
   script:
-    - cd TeamProject07
+    - cd backend
     - mvn verify
 
 checkstyle:
   stage: checkstyle
   script: 
-  - cd TeamProject07
+  - cd backend
   - mvn checkstyle:check
 
 spotbugs:
   stage: spotbugs
   script:
-    - cd TeamProject07
+    - cd backend
     - mvn spotbugs:check
