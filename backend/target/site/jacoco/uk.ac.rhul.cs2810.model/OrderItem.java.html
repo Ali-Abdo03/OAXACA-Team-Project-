@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrderItem.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">TeamProject07</a> &gt; <a href="index.source.html" class="el_package">uk.ac.rhul.cs2810.model</a> &gt; <span class="el_source">OrderItem.java</span></div><h1>OrderItem.java</h1><pre class="source lang-java linenums">package uk.ac.rhul.cs2810.model;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+
+
+/**
+ * The {@code OrderItem} class represents an item in an order including the menu item, quantity
+ * ordered and its link to the {@code Order} and {@code MenuItem} entities. It is mapped to the
+ * {@code OrderItems} table in the database.
+ *
+ * @author Albert Gurung
+ * @version 1.0
+ */
+
+@Entity
+public class OrderItem {
+
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
+
+  @ManyToOne
+  @JoinColumn(name = &quot;order_id&quot;, nullable = false)
+  private Order order;
+
+  @ManyToOne
+  @JoinColumn(name = &quot;menu_item_id&quot;, nullable = false)
+  private MenuItem menuItem;
+
+  @Column(nullable = false)
+  private Integer quantity;
+  
+  @Column(nullable = false)
+  private Double price;
+  
+  public double getPrice() {
+<span class="fc" id="L43">    return price;</span>
+  }
+
+  public void setPrice(double price) {
+<span class="fc" id="L47">    this.price = price;</span>
+<span class="fc" id="L48">  }</span>
+
+  /**
+   * Default OrderItem constructor for JPA.
+   */
+  
+<span class="fc" id="L54">  public OrderItem() {</span>
+<span class="fc" id="L55">  }</span>
+
+  /**
+   * Constructor to create a new {@code OrderItem} with specified values.
+   *
+   * @param menuItem the MenuItem for this item.
+   * @param quantity the quantity of the item ordered.
+   */
+  
+<span class="fc" id="L64">  public OrderItem(Order order, MenuItem menuItem, int quantity) {</span>
+<span class="fc" id="L65">    this.order = order;</span>
+<span class="fc" id="L66">    this.menuItem = menuItem;</span>
+<span class="fc" id="L67">    this.quantity = quantity;</span>
+<span class="fc" id="L68">    this.price = menuItem.getPrice();</span>
+<span class="fc" id="L69">  }</span>
+
+  /**
+   * Get the ID of the order item.
+   *
+   * @return the ID of the order item.
+   */
+  
+  public Long getId() {
+<span class="nc" id="L78">    return id;</span>
+  }
+
+  /**
+   * Set the ID of the order item.
+   *
+   * @param id the ID of the order item.
+   */
+  
+  public void setId(Long id) {
+<span class="nc" id="L88">    this.id = id;</span>
+<span class="nc" id="L89">  }</span>
+
+  /**
+   * Get the Order for this item.
+   *
+   * @return the Order for this item.
+   */
+  
+  public Order getOrder() {
+<span class="fc" id="L98">    return order;</span>
+  }
+
+  /**
+   * Set the Order for this item.
+   *
+   * @param order the Order for this item.
+   */
+  
+  public void setOrder(Order order) {
+<span class="nc" id="L108">    this.order = order;</span>
+<span class="nc" id="L109">  }</span>
+
+  /**
+   * Get the MenuItem for this order item.
+   *
+   * @return the MenuItem for this order item.
+   */
+  
+  public MenuItem getMenuItem() {
+<span class="fc" id="L118">    return menuItem;</span>
+  }
+
+  /**
+   * Set the MenuItem for this order item.
+   *
+   * @param menuItem the MenuItem for this order item.
+   */
+  
+  public void setMenuItem(MenuItem menuItem) {
+<span class="nc" id="L128">    this.menuItem = menuItem;</span>
+<span class="nc" id="L129">  }</span>
+
+  /**
+   * Get the quantity of the item ordered.
+   *
+   * @return the quantity of the item.
+   */
+  
+  public int getQuantity() {
+<span class="fc" id="L138">    return quantity;</span>
+  }
+
+  /**
+   * Set the quantity of the item ordered.
+   *
+   * @param quantity the quantity to set of the menu item ordered.
+   */
+  
+  public void setQuantity(Integer quantity) {
+<span class="pc bpc" id="L148" title="1 of 2 branches missed.">    if (quantity &lt; 0) {</span>
+<span class="nc" id="L149">      throw new IllegalArgumentException(&quot;Quantity cannot be negative&quot;);</span>
+    }
+<span class="fc" id="L151">    this.quantity = quantity;</span>
+<span class="fc" id="L152">  }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

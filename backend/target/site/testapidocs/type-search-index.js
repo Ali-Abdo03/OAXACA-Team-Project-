@@ -1,0 +1,1 @@
+typeSearchIndex = [{"l":"All Classes and Interfaces","u":"allclasses-index.html"},{"p":"uk.ac.rhul.cs2810","l":"MenuApplicationTest"},{"p":"uk.ac.rhul.cs2810.model","l":"MenuItemTest"}];updateSearchResults();
