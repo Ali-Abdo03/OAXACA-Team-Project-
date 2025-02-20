@@ -1,0 +1,36 @@
+stages:
+  - build
+  - test
+  - jacoco
+  - checkstyle
+  - spotbugs
+
+build:
+  stage: build
+  script: 
+    - cd backend
+    - mvn compile
+
+test:
+  stage: test
+  script:
+    - cd backend
+    - mvn test -Djava.awt.headless=true
+
+jacoco:
+  stage: jacoco
+  script:
+    - cd backend
+    - mvn verify
+
+checkstyle:
+  stage: checkstyle
+  script: 
+  - cd backend
+  - mvn checkstyle:check
+
+spotbugs:
+  stage: spotbugs
+  script:
+    - cd backend
+    - mvn spotbugs:check
