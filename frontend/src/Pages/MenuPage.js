@@ -1,33 +1,54 @@
-// MenuPage.js
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import '.././styles.css';
+import React, { useState, useEffect, useContext} from "react";
+import {Link} from "react-router-dom";
+import { CartContext } from "../CartContext";
 
 const MenuPage = () => {
-  const [cart, setCart] = useState(() => {
-    return JSON.parse(localStorage.getItem("cart")) || [];
-  });
+  const [menuItems, setMenuItems] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [showAlert, setShowAlert] = useState(false);
 
+<<<<<<< Updated upstream
   const [filter, setFilter] = useState("all");
 
   const navigate = useNavigate();
+=======
+  // Use the CartContext instead of local state
+  const { cart, addToCart: contextAddToCart } = useContext(CartContext);
+>>>>>>> Stashed changes
 
   useEffect(() => {
-    localStorage.setItem("cart", JSON.stringify(cart));
-  }, [cart]);
+    fetchMenuItems();
+  }, []);
 
-  const addToCart = (item) => {
-    setCart((prevCart) => {
-      const existingItem = prevCart.find((cartItem) => cartItem.name === item.name);
-      if (existingItem) {
-        return prevCart.map((cartItem) =>
-          cartItem.name === item.name ? { ...cartItem, quantity: cartItem.quantity + 1 } : cartItem
-        );
+  const fetchMenuItems = async () => {
+    try {
+      const response = await fetch('http://localhost:8080/menu'); 
+      if (!response.ok) {
+        throw new Error('Failed to fetch menu items');
       }
-      return [...prevCart, { ...item, quantity: 1 }];
-    });
+      const items = await response.json();
+
+      if (!Array.isArray(items) || items.length === 0) {
+        throw new Error("No menu items found");
+      }
+
+      const categorizedItems = items.reduce((acc, item) => {
+        const category = item.category ? item.category.toUpperCase() : "UNCATEGORIZED";
+        if (!acc[category]) acc[category] = [];
+        acc[category].push(item);
+        return acc;
+      }, {});
+
+      setMenuItems(categorizedItems);
+      setLoading(false);
+    } catch (err) {
+      setError(err.message);
+      setLoading(false);
+    }
   };
 
+<<<<<<< Updated upstream
   const getFilteredMenu = () => {
     if (filter === "all") return menuItems;
 
@@ -40,12 +61,32 @@ const MenuPage = () => {
     return filteredItems;
   };
 
-  return (
-    <div className="bg-gray-200 min-h-screen">
-      <header className="bg-gray-800 text-white text-center py-6">
-        <h1 className="text-4xl font-bold uppercase">Menu</h1>
-      </header>
+=======
+  const handleAddToCart = (item) => {
+    contextAddToCart(item);  // Use the context's addToCart function
+    setShowAlert(true);
+    setTimeout(() => setShowAlert(false), 2000);
+  };
 
+  const getImagePath = (itemName) => {
+    // Convert name to lowercase and replace spaces with hyphens to match image filenames
+    const formattedName = itemName.toLowerCase().replace(/\s+/g, '-');
+    return `${formattedName}.png`;
+  };
+
+  if (loading) return <div className="flex justify-center items-center h-screen">Loading menu...</div>;
+  if (error) return <div className="text-red-500 text-center p-4">Error: {error}</div>;
+
+>>>>>>> Stashed changes
+  return (
+    <div className="menu-container">
+      {showAlert && (
+        <div className="fixed top-24 right-4 z-50 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg">
+          Item added to cart!
+        </div>
+      )}
+
+<<<<<<< Updated upstream
       <div className="flex justify-start mt-4">
         <label className="mr-2 text-lg">Filter by: </label>
         <select
@@ -67,19 +108,72 @@ const MenuPage = () => {
               <MenuItem key={index} item={item} addToCart={addToCart} />
             ))}
           </section>
+=======
+      {/* SIDES COLUMN */}
+      <div className="menu-column">
+        <h2>Sides</h2>
+        {menuItems['SIDES']?.map((item) => (
+          <div key={item.id} className="menu-item">
+            <img src={getImagePath(item.name)} alt={item.name} />
+            <div className="menu-content">
+              <div className="menu-header">
+                <h3>{item.name}</h3>
+                <span>£{item.price.toFixed(2)}</span>
+              </div>
+              <p className="menu-description">{item.description}</p>
+              <button onClick={() => handleAddToCart(item)} className="add-to-cart">
+                Add to Cart
+              </button>
+            </div>
+          </div>
+>>>>>>> Stashed changes
         ))}
+      </div>
 
-        <button
-          onClick={() => navigate("/checkout")}
-          className="mt-6 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg hover:bg-red-600 transition text-xl"
-        >
-          Go to Checkout
-        </button>
-      </main>
+      {/* MAINS COLUMN */}
+      <div className="menu-column">
+        <h2>Mains</h2>
+        {menuItems['MAINS']?.map((item) => (
+          <div key={item.id} className="menu-item">
+            <img src={getImagePath(item.name)} alt={item.name} />
+            <div className="menu-content">
+              <div className="menu-header">
+                <h3>{item.name}</h3>
+                <span>£{item.price.toFixed(2)}</span>
+              </div>
+              <p className="menu-description">{item.description}</p>
+              <button onClick={() => handleAddToCart(item)} className="add-to-cart">
+                Add to Cart
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* DRINKS COLUMN */}
+      <div className="menu-column">
+        <h2>Drinks</h2>
+        {menuItems['DRINKS']?.map((item) => (
+          <div key={item.id} className="menu-item">
+            <img src={getImagePath(item.name)} alt={item.name} />
+            <div className="menu-content">
+              <div className="menu-header">
+                <h3>{item.name}</h3>
+                <span>£{item.price.toFixed(2)}</span>
+              </div>
+              <p className="menu-description">{item.description}</p>
+              <button onClick={() => handleAddToCart(item)} className="add-to-cart">
+                Add to Cart
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 };
 
+<<<<<<< Updated upstream
 const MenuItem = ({ item, addToCart }) => (
   <div className="bg-white p-4 rounded-lg shadow-md mb-4 flex justify-between items-center">
     <div>
@@ -112,4 +206,6 @@ const menuItems = {
   ],
 };
 
+=======
+>>>>>>> Stashed changes
 export default MenuPage;

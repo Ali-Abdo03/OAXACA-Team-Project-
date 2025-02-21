@@ -1,24 +1,28 @@
-import React, { useState } from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
+import { useState } from "react";
+import Navbar from "./components/Navbar"
 import Homepage from "./Pages/Homepage";
 import MenuPage from "./Pages/MenuPage";
 import CheckoutPage from "./Pages/CheckoutPage";
+import OrderConfirmationPage from "./Pages/OrderConfirmationPage";
+import "./components/Navbar.css";
+import "./components/Logo.jpg"; 
+import { CartProvider } from "./CartContext";
 
-const App = () => {
-  const [cart, setCart] = useState([]);
-
+function App() {
   return (
+    <CartProvider>
     <Router>
+      <Navbar />
       <Routes>
         <Route path="/" element={<Homepage />} />
-        <Route
-          path="/menu"
-          element={<MenuPage cart={cart} setCart={setCart} />}
-        />
-        <Route path="/checkout" element={<CheckoutPage cart={cart} />} />
+        <Route path="/menu" element={<MenuPage/>}/>
+        <Route path="/checkout" element={<CheckoutPage/>} />
+        <Route path="/order-confirmation" element={<OrderConfirmationPage />} />
       </Routes>
     </Router>
+    </CartProvider>
   );
-};
+}
 
 export default App;

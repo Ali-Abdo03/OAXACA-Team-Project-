@@ -1,103 +1,208 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import '.././styles.css';
+import React, { useContext, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { CartContext } from '../CartContext';
 
 const CheckoutPage = () => {
-  const [cart, setCart] = useState(() => JSON.parse(localStorage.getItem("cart")) || []);
-  const navigate = useNavigate();
+    const navigate = useNavigate();
+    const { cart, removeFromCart, updateQuantity, getTotal, clearCart } = useContext(CartContext);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [error, setError] = useState(null);
+    const [customerInfo, setCustomerInfo] = useState({
+        name: '',
+        email: '',
+        phone: '',
+        address: ''
+    });
 
-  useEffect(() => {
-    localStorage.setItem("cart", JSON.stringify(cart));
-  }, [cart]);
+    const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setCustomerInfo(prev => ({
+            ...prev,
+            [name]: value
+        }));
+    };
 
-  const updateQuantity = (name, change) => {
-    setCart((prevCart) =>
-      prevCart
-        .map((item) =>
-          item.name === name ? { ...item, quantity: Math.max(item.quantity + change, 1) } : item
-        )
-        .filter((item) => item.quantity > 0)
-    );
-  };
+    const handleQuantityChange = (itemId, newQuantity) => {
+        updateQuantity(itemId, parseInt(newQuantity));
+    };
 
-  const placeOrder = async () => {
-    try {
-      const response = await fetch("https://haventset_upbackend", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ order: cart }),
-      });
+    const handleRemoveItem = (itemId) => {
+        removeFromCart(itemId);
+    };
 
-      if (response.ok) {
-        alert("Order placed successfuly");
-          localStorage.removeItem("cart");
-        setCart([]);
+    const handleSubmitOrder = async (e) => {
+        e.preventDefault();
+        setIsSubmitting(true);
+        setError(null);
 
-        navigate("/");
-      } else {
-        alert("fialed to place order");
-      }
-    } 
-    
-    catch (error) {
-      console.error("Error placing order :", error);
-      alert(" Error placing order");
-    }
-  };
+        if (cart.length === 0) {
+            setError("Your cart is empty");
+            setIsSubmitting(false);
+            return;
+        }
 
-  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+        try {
+            const orderData = {
+                customerInfo,
+                items: cart,
+                totalAmount: getTotal(),
+                orderDate: new Date().toISOString()
+            };
 
-  return (
-    <div className="bg-gray-200 min-h-screen">
-      <header className="bg-gray-800 text-white text-center py-6">
-        <h1 className="text-4xl font-bold uppercase">Checkout</h1>
-      </header>
+            const response = await fetch('http://localhost:8080/orders', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(orderData)
+            });
 
-      <main className="p-6">
-        <h2 className="text-3xl font-semibold mb-6">Your Cart</h2>
-        {cart.length === 0 ? (
-          <p className="text-xl text-gray-600">Your cart is empty.</p>
-        ) : (
-          cart.map((item, index) => (
-            <div
-              key={index}
-              className="bg-white p-4 rounded-lg shadow-md mb-4 flex justify-between items-center"
-            >
-              <div>
-                <h3 className="text-xl font-bold text-red-600">{item.name}</h3>
-                <p className="text-gray-600">{item.description}</p>
-                <p className="text-red-500 font-bold">${(item.price * item.quantity).toFixed(2)}</p>
+            if (!response.ok) {
+                throw new Error('Failed to submit order');
+            }
+
+            // Clear cart and redirect to confirmation page
+            clearCart();
+            navigate('/order-confirmation');
+
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    return (
+      <div className="checkout-container">
+          <div className="checkout-header">
+              <h1>Checkout</h1>
+          </div>
+
+          {error && (
+              <div className="error-message">
+                  {error}
               </div>
-              <div className="flex items-center">
-                <button
-                  onClick={() => updateQuantity(item.name, -1)}
-                  className="bg-gray-300 px-3 py-1 rounded-l hover:bg-gray-400"
-                >
-                  -
-                </button>
-                <span className="px-4">{item.quantity}</span>
-                <button
-                  onClick={() => updateQuantity(item.name, 1)}
-                  className="bg-gray-300 px-3 py-1 rounded-r hover:bg-gray-400"
-                >
-                  +
-                </button>
+          )}
+
+          <div className="checkout-grid">
+              {/* Cart Items Section */}
+              <div className="order-summary">
+                  <h2>Order Summary</h2>
+                  
+                  {cart.length === 0 ? (
+                      <p className="text-gray-500">Your cart is empty</p>
+                  ) : (
+                      <div>
+                          {cart.map((item) => (
+                              <div key={item.id} className="cart-item">
+                                  <div className="item-details">
+                                      <h3 className="item-name">{item.name}</h3>
+                                      <p className="item-price">£{item.price.toFixed(2)}</p>
+                                  </div>
+                                  
+                                  <div className="quantity-controls">
+                                      <input
+                                          type="number"
+                                          min="1"
+                                          value={item.quantity || 1}
+                                          onChange={(e) => handleQuantityChange(item.id, e.target.value)}
+                                          className="quantity-input"
+                                      />
+                                      <button
+                                          onClick={() => handleRemoveItem(item.id)}
+                                          className="remove-button"
+                                      >
+                                          Remove
+                                      </button>
+                                  </div>
+                              </div>
+                          ))}
+                          
+                          <div className="total-section">
+                              <p className="total-amount">
+                                  Total: £{getTotal().toFixed(2)}
+                              </p>
+                          </div>
+                      </div>
+                  )}
               </div>
-            </div>
-          ))
-        )}
 
-        <h3 className="text-xl font-bold mt-6">Total: ${total.toFixed(2)}</h3>
+              {/* Customer Information Form */}
+              <div className="customer-form">
+                  <h2>Customer Information</h2>
+                  
+                  <form onSubmit={handleSubmitOrder}>
+                      <div className="form-group">
+                          <label className="form-label" htmlFor="name">
+                              Name
+                          </label>
+                          <input
+                              type="text"
+                              id="name"
+                              name="name"
+                              value={customerInfo.name}
+                              onChange={handleInputChange}
+                              required
+                              className="form-input"
+                          />
+                      </div>
 
-        <button
-          onClick={placeOrder}
-          className="mt-6 bg-blue-500 text-white px-6 py-3 rounded-lg shadow-lg hover:bg-blue-600 transition text-xl"
-        >
-          Place Order
-        </button>
-      </main>
-    </div>
+                      <div className="form-group">
+                          <label className="form-label" htmlFor="email">
+                              Email
+                          </label>
+                          <input
+                              type="email"
+                              id="email"
+                              name="email"
+                              value={customerInfo.email}
+                              onChange={handleInputChange}
+                              required
+                              className="form-input"
+                          />
+                      </div>
+
+                      <div className="form-group">
+                          <label className="form-label" htmlFor="phone">
+                              Phone
+                          </label>
+                          <input
+                              type="tel"
+                              id="phone"
+                              name="phone"
+                              value={customerInfo.phone}
+                              onChange={handleInputChange}
+                              required
+                              className="form-input"
+                          />
+                      </div>
+
+                      <div className="form-group">
+                          <label className="form-label" htmlFor="address">
+                              Delivery Address
+                          </label>
+                          <textarea
+                              id="address"
+                              name="address"
+                              value={customerInfo.address}
+                              onChange={handleInputChange}
+                              required
+                              rows="3"
+                              className="form-input"
+                          />
+                      </div>
+
+                      <button
+                          type="submit"
+                          disabled={isSubmitting || cart.length === 0}
+                          className="submit-button"
+                      >
+                          {isSubmitting ? 'Placing Order...' : 'Place Order'}
+                      </button>
+                  </form>
+              </div>
+          </div>
+      </div>
   );
 };
-
 export default CheckoutPage;
