@@ -34,10 +34,10 @@ public class OrderItem {
   private MenuItem menuItem;
 
   @Column(nullable = false)
-  private Integer quantity;
+  private int quantity;
   
   @Column(nullable = false)
-  private Double price;
+  private double price;
   
   public double getPrice() {
     return price;

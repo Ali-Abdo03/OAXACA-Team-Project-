@@ -45,7 +45,7 @@ public class Order {
   private OrderStatus status;
   
   @Column(nullable = false)
-  private Double totalPrice;
+  private double totalPrice;
   
   public double getTotalPrice() {
     return totalPrice;
