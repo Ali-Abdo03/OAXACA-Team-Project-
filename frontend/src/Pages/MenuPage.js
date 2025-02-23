@@ -1,5 +1,4 @@
-import React, { useState, useEffect, useContext} from "react";
-import {Link} from "react-router-dom";
+import React, { useState, useEffect, useContext } from "react";
 import { CartContext } from "../CartContext";
 
 const MenuPage = () => {
@@ -7,8 +6,8 @@ const MenuPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showAlert, setShowAlert] = useState(false);
+  const [filter, setFilter] = useState("none"); // Default filter is "none"
 
-  // Use the CartContext instead of local state
   const { cart, addToCart: contextAddToCart } = useContext(CartContext);
 
   useEffect(() => {
@@ -17,11 +16,13 @@ const MenuPage = () => {
 
   const fetchMenuItems = async () => {
     try {
-      const response = await fetch('http://localhost:8080/menu'); 
+      const response = await fetch("http://localhost:8080/menu");
       if (!response.ok) {
-        throw new Error('Failed to fetch menu items');
+        throw new Error("Failed to fetch menu items");
       }
       const items = await response.json();
+
+      console.log("Fetched menu items:", items); // Debugging log to check data
 
       if (!Array.isArray(items) || items.length === 0) {
         throw new Error("No menu items found");
@@ -37,39 +38,62 @@ const MenuPage = () => {
       setMenuItems(categorizedItems);
       setLoading(false);
     } catch (err) {
+      console.error("Error fetching menu:", err);
       setError(err.message);
       setLoading(false);
     }
   };
 
   const handleAddToCart = (item) => {
-    contextAddToCart(item);  // Use the context's addToCart function
+    contextAddToCart(item);
     setShowAlert(true);
     setTimeout(() => setShowAlert(false), 2000);
   };
 
   const getImagePath = (itemName) => {
-    // Convert name to lowercase and replace spaces with hyphens to match image filenames
-    const formattedName = itemName.toLowerCase().replace(/\s+/g, '-');
+    const formattedName = itemName.toLowerCase().replace(/\s+/g, "-");
     return `${formattedName}.png`;
   };
 
-  if (loading) return <div className="flex justify-center items-center h-screen">Loading menu...</div>;
+  const filterItem = (item) => {
+    if (filter === "none") return true; // Show all items
+    return item.filter && item.filter.includes(filter); // Check `filter` column in database
+  };
+
+  if (loading)
+    return (
+      <div className="flex justify-center items-center h-screen">
+        Loading menu...
+      </div>
+    );
   if (error) return <div className="text-red-500 text-center p-4">Error: {error}</div>;
 
   return (
     <div className="menu-container">
+      <div className="filter">
+        <span className="filter-label">Filter</span>
+        <select
+          name="filter"
+          id="filter"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+        >
+          <option value="none">None</option>
+          <option value="vegetarian">Vegetarian</option>
+          <option value="gluten-free">Gluten-free</option>
+        </select>
+      </div>
+
       {showAlert && (
         <div className="fixed top-24 right-4 z-50 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg">
           Item added to cart!
         </div>
       )}
 
-
       {/* SIDES COLUMN */}
       <div className="menu-column">
         <h2>Sides</h2>
-        {menuItems['SIDES']?.map((item) => (
+        {menuItems["SIDES"]?.filter(filterItem).map((item) => (
           <div key={item.id} className="menu-item">
             <img src={getImagePath(item.name)} alt={item.name} />
             <div className="menu-content">
@@ -89,7 +113,7 @@ const MenuPage = () => {
       {/* MAINS COLUMN */}
       <div className="menu-column">
         <h2>Mains</h2>
-        {menuItems['MAINS']?.map((item) => (
+        {menuItems["MAINS"]?.filter(filterItem).map((item) => (
           <div key={item.id} className="menu-item">
             <img src={getImagePath(item.name)} alt={item.name} />
             <div className="menu-content">
@@ -109,7 +133,7 @@ const MenuPage = () => {
       {/* DRINKS COLUMN */}
       <div className="menu-column">
         <h2>Drinks</h2>
-        {menuItems['DRINKS']?.map((item) => (
+        {menuItems["DRINKS"]?.filter(filterItem).map((item) => (
           <div key={item.id} className="menu-item">
             <img src={getImagePath(item.name)} alt={item.name} />
             <div className="menu-content">
