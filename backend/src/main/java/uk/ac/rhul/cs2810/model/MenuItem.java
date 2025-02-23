@@ -10,6 +10,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.util.Objects;
 
+/**
+ * Represents a menu item in the restaurant's menu.
+ * This class is mapped to the "menuitem" table in the database.
+ */
 @Entity
 @Table(name = "menuitem")
 public class MenuItem {
@@ -34,12 +38,25 @@ public class MenuItem {
   @Column(length = 255)
   private String filter;
 
+  /**
+   * Enum representing different menu item categories.
+   */
   public enum Category {
     Mains, Drinks, Sides
   }
 
+  /** Default constructor. */
   public MenuItem() {}
 
+  /**
+   * Constructs a MenuItem with the given parameters.
+   *
+   * @param name the name of the menu item
+   * @param category the category of the menu item
+   * @param price the price of the menu item
+   * @param description a description of the menu item
+   * @param filter dietary tags for filtering (e.g., vegetarian, gluten-free)
+   */
   public MenuItem(String name, Category category, double price, String description, String filter) {
     this.name = name;
     this.category = category;
@@ -48,6 +65,14 @@ public class MenuItem {
     this.filter = filter;
   }
 
+  /**
+   * Constructs a MenuItem without a filter tag.
+   *
+   * @param name the name of the menu item
+   * @param category the category of the menu item
+   * @param price the price of the menu item
+   * @param description a description of the menu item
+   */
   public MenuItem(String name, Category category, double price, String description) {
     this(name, category, price, description, null);
   }
