@@ -10,11 +10,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.util.Objects;
 
-/**
- * Represents a menu item in the restaurant's menu.
- * This class is mapped to the "menuitem" table in the database.
- */
-
 @Entity
 @Table(name = "menuitem")
 public class MenuItem {
@@ -32,73 +27,77 @@ public class MenuItem {
 
   @Column(nullable = false)
   private double price;
+
   @Column(columnDefinition = "TEXT")
   private String description;
-  
-  /**
-   * Enum representing different menu item categories.
-   */
-  public enum Category {
-   Mains, Drinks, Sides
-  }
 
+  @Column(length = 255)
+  private String filter;
+
+  public enum Category {
+    Mains, Drinks, Sides
+  }
 
   public MenuItem() {}
 
-  /**
-  * Constructs a MenuItem with the given name, category, price, and description.
-  *
-  * @param name the name of the menu item
-  * @param category the category of the menu item
-  * @param price the price of the menu item
-  * @param description a description of the menu item
-  */
-     
-  public MenuItem(String name, Category category, double price, String description) {
+  public MenuItem(String name, Category category, double price, String description, String filter) {
     this.name = name;
     this.category = category;
     this.price = price;
     this.description = description;
+    this.filter = filter;
   }
 
-  public Long getId() { 
-    return id; 
+  public MenuItem(String name, Category category, double price, String description) {
+    this(name, category, price, description, null);
   }
 
-  public void setId(Long id) { 
-    this.id = id; 
+  public Long getId() {
+    return id;
   }
 
-  public String getName() { 
-    return name; 
+  public void setId(Long id) {
+    this.id = id;
   }
 
-  public void setName(String name) { 
-    this.name = name; 
+  public String getName() {
+    return name;
   }
 
-  public Category getCategory() { 
-    return category; 
+  public void setName(String name) {
+    this.name = name;
   }
 
-  public void setCategory(Category category) { 
-    this.category = category; 
+  public Category getCategory() {
+    return category;
   }
 
-  public double getPrice() { 
-    return price; 
+  public void setCategory(Category category) {
+    this.category = category;
   }
 
-  public void setPrice(double price) { 
-    this.price = price; 
+  public double getPrice() {
+    return price;
   }
 
-  public String getDescription() { 
-    return description; 
+  public void setPrice(double price) {
+    this.price = price;
   }
 
-  public void setDescription(String description) { 
-    this.description = description; 
+  public String getDescription() {
+    return description;
+  }
+
+  public void setDescription(String description) {
+    this.description = description;
+  }
+
+  public String getFilter() {
+    return filter;
+  }
+
+  public void setFilter(String filter) {
+    this.filter = filter;
   }
 
   @Override
@@ -111,25 +110,27 @@ public class MenuItem {
     }
     MenuItem menuItem = (MenuItem) o;
     return Double.compare(menuItem.price, price) == 0
-      && Objects.equals(id, menuItem.id) 
-      && Objects.equals(name, menuItem.name)
-      && category == menuItem.category 
-      && Objects.equals(description, menuItem.description);
+            && Objects.equals(id, menuItem.id)
+            && Objects.equals(name, menuItem.name)
+            && category == menuItem.category
+            && Objects.equals(description, menuItem.description)
+            && Objects.equals(filter, menuItem.filter);
   }
-  
+
   @Override
   public int hashCode() {
-    return Objects.hash(id, name, category, price, description);
+    return Objects.hash(id, name, category, price, description, filter);
   }
 
   @Override
   public String toString() {
-    return "MenuItem{" 
-                + "id=" + id
-                + ", name='" + name + '\''
-                + ", category=" + category
-                + ", price=" + price
-                + ", description='" + description + '\''
-                + '}';
+    return "MenuItem{"
+            + "id=" + id
+            + ", name='" + name + '\''
+            + ", category=" + category
+            + ", price=" + price
+            + ", description='" + description + '\''
+            + ", filter='" + filter + '\''
+            + '}';
   }
 }
