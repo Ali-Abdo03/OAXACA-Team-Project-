@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import '.././OrderPage.css';
 
 const OrderPage = () => {
@@ -12,9 +13,9 @@ const OrderPage = () => {
           are sure to satisfy your cravings. Just click the button below to
           explore our full menu.
         </p>
-        <a href="http://localhost:8080/menu" className="button" target="_blank" rel="noopener noreferrer">
+        <Link to="/menu" className="button">
           Go to Menu
-        </a>
+        </Link>
       </div>
 
       <div className="side waiter">
@@ -25,9 +26,9 @@ const OrderPage = () => {
           running smoothly. Click the button below to access the waiter
           dashboard.
         </p>
-        <a href="http://localhost:8080/waiter" className="button" target="_blank" rel="noopener noreferrer">
+        <Link to="/waiter" className="button">
           Waiter Dashboard
-        </a>
+        </Link>
       </div>
 
       <div className="footer">

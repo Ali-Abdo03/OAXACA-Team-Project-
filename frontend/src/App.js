@@ -18,9 +18,9 @@ function App() {
       <Routes>
         <Route path="/" element={<Homepage />} />
         <Route path="/menu" element={<MenuPage/>}/>
-        <Route path="/orderPage" element={<OrderPage/>}/>
         <Route path="/checkout" element={<CheckoutPage/>} />
         <Route path="/order-confirmation" element={<OrderConfirmationPage />} />
+        <Route path="/orderPage" element={<OrderPage/>}/>
       </Routes>
     </Router>
     </CartProvider>
