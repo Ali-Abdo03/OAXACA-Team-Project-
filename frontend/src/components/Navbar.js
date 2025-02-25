@@ -7,13 +7,13 @@ function Navbar() {
   const location = useLocation(); // Get current route
 
   // Apply different navbar classes based on the page
-  const navbarClass = location.pathname === "/menu" ? "navbar navbar-dark" : "navbar navbar-light";
+  const navbarClass = location.pathname === "/orderPage" ? "navbar navbar-dark" : "navbar navbar-light";
 
   return (
     <nav className={navbarClass}>
       <ul className="nav-links">
         <li><Link to="/">Home</Link></li>
-        <li><Link to="/menu">Menu</Link></li>
+        <li><Link to="/orderPage">Order Page</Link></li>
         <li><Link to="/checkout">Checkout</Link></li>
       </ul>
     </nav>
