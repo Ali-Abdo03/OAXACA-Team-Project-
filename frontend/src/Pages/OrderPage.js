@@ -1,5 +1,5 @@
 import React from 'react';
-import './OrderPage.css';
+import '.././OrderPage.css';
 
 const OrderPage = () => {
   return (
