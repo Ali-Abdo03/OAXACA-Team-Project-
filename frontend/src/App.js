@@ -4,6 +4,7 @@ import Navbar from "./components/Navbar"
 import Homepage from "./Pages/Homepage";
 import MenuPage from "./Pages/MenuPage";
 import CheckoutPage from "./Pages/CheckoutPage";
+import OrderPage from "./Pages/OrderPage";
 import OrderConfirmationPage from "./Pages/OrderConfirmationPage";
 import "./components/Navbar.css";
 import "./components/Logo.jpg"; 
@@ -17,6 +18,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Homepage />} />
         <Route path="/menu" element={<MenuPage/>}/>
+        <Route path="/orderPage" element={<OrderPage/>}/>
         <Route path="/checkout" element={<CheckoutPage/>} />
         <Route path="/order-confirmation" element={<OrderConfirmationPage />} />
       </Routes>
