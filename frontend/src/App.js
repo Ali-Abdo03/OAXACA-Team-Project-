@@ -10,13 +10,23 @@ import "./components/Navbar.css";
 import "./components/Logo.jpg"; 
 import { CartProvider } from "./CartContext";
 
+const MainPage = () => {
+  return (
+    <div>
+      <Homepage />
+      <OrderPage />
+    </div>
+  );
+};
+
+
 function App() {
   return (
     <CartProvider>
     <Router>
       <Navbar />
       <Routes>
-        <Route path="/" element={<Homepage />} />
+        <Route path="/" element={<MainPage />} />
         <Route path="/menu" element={<MenuPage/>}/>
         <Route path="/checkout" element={<CheckoutPage/>} />
         <Route path="/order-confirmation" element={<OrderConfirmationPage />} />
