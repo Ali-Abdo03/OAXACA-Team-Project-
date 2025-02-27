@@ -8,43 +8,41 @@ const OrderPage = () => {
 
       <div className="containers">
         <div className="side customer">
+          <div className="content">
             <h2>Customer</h2>
             <p>
             Welcome to our restaurant! You can browse our menu and place your
             order directly from here. Our selection features delicious meals that
-            are sure to satisfy your cravings. Just click the button below to
-            explore our full menu.
+            are sure to satisfy your cravings. 
             </p>
             <Link to="/menu" className="button">
             Go to Menu
             </Link>
+          </div>
         </div>
 
         <div className="side waiter">
+          <div className="content">
             <h2>Waiter</h2>
             <p>
             As a waiter, you have access to the order dashboard where you can
             manage customer orders, check table statuses, and keep everything
-            running smoothly. Click the button below to access the waiter
-            dashboard.
+            running smoothly.
             </p>
             <Link to="/waiter" className="button">
             Waiter Dashboard
             </Link>
         </div>
-
-      
       </div>
-      
-
-      <div className="footer">
-        <p>
-          Need help? <a href="#">Contact Support</a> | <a href="#">Terms & Conditions</a>
-        </p>
-      </div>
-
-     
     </div>
+      
+
+    <div className="footer">
+      <p>
+       Need help? <a href="#">Contact Support</a> | <a href="#">Terms & Conditions</a>
+      </p>
+    </div>
+  </div>
     
   );
 };
