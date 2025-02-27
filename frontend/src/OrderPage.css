@@ -44,14 +44,14 @@
 
 .customer {
   /* Background for the customer side */
-  background-image: url("C:\Users\HP X360 G3\Documents\TeamProject07\frontend\public\customer.png");
+  background-image: url(".././public/customer.png");
   background-size: cover;
   background-position: center;
 }
 
 .waiter {
   /* Background for the waiter side */
-  background-image: url("C:\Users\HP X360 G3\Documents\TeamProject07\frontend\public\waiter.png");
+  background-image: url("../public/waiter.png");
   background-size: cover;
   background-position: center;
 }
