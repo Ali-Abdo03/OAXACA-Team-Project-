@@ -194,6 +194,43 @@ padding: 5px;
   background-color: #bf360c;
 }
 
+.callwaiter {
+    position: absolute;
+    top: 70px;
+    right: 680px;
+    display: flex;
+    align-items: center;
+    justify-content: center; 
+    margin-top: 10px;
+  }
+
+  .call-waiter-button {
+    background-color: firebrick;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+    top: 10px;
+  }
+
+  .call-waiter-button:hover {
+    background-color: darkred;
+  }
+
+  .call-waiter-button.active{
+    animation: blink-animation 0.3s infinite alternate;
+  }
+
+  @keyframes blink-animation {
+    0% { background-color: #004d40 }
+    100% { background-color: firebrick; } 
+  }
+
 .footer {
   text-align: center;
   margin-top: 30px;
