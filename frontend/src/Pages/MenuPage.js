@@ -6,6 +6,7 @@ const MenuPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showAlert, setShowAlert] = useState(false);
+  const [callWaiter, setCallWaiter] = useState(false);
   const [filter, setFilter] = useState("none"); // Default filter is "none"
 
   const { cart, addToCart: contextAddToCart } = useContext(CartContext);
@@ -60,6 +61,11 @@ const MenuPage = () => {
     return item.filter && item.filter.includes(filter); // Check `filter` column in database
   };
 
+  const handleCallWaiter = () => {
+    setCallWaiter(true);
+    setTimeout(() => setCallWaiter(false), 5000);
+  };
+
   if (loading)
     return (
       <div className="flex justify-center items-center h-screen">
@@ -89,6 +95,15 @@ const MenuPage = () => {
           Item added to cart!
         </div>
       )}
+
+      <div className="callwaiter">
+        <button
+          className={`call-waiter-button ${callWaiter ? "active" : ""}`}
+          onClick={handleCallWaiter}
+        >
+          {callWaiter ? "Calling Waiter.." : "Call Waiter"}
+        </button>
+      </div>
 
       {/* SIDES COLUMN */}
       <div className="menu-column">
