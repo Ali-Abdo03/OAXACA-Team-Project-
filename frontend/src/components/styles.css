@@ -336,6 +336,7 @@
   font-weight: bold;
   color: #333;
   margin-bottom: 20px;
+  gap: 20px;
 }
 
 /* Menu item card */
@@ -345,6 +346,7 @@
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   transition: transform 0.2s ease-in-out;
+  margin-bottom: 40px;
 }
 
 .menu-item:hover {
@@ -360,7 +362,7 @@
 
 /* Content inside the card */
 .menu-content {
-  padding: 15px;
+  padding: 10px;
 }
 
 /* Item name and price layout */
@@ -368,7 +370,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 1.2rem;
+  font-size: 1rem;
   font-weight: bold;
   color: #222;
 }
@@ -386,7 +388,7 @@
   background: #d9534f;
   color: white;
   padding: 10px;
-  border: none;
+  border: black;
   border-radius: 5px;
   font-size: 1rem;
   font-weight: bold;
@@ -402,4 +404,68 @@
 .navbar-dark {
   background: rgba(0, 0, 0, 0.8);
   color: white;
+}
+
+/* Nutrition info overlay */
+.nutrition-info {
+  position: absolute;
+  top: 80%;
+  left: 30%;
+  transform: translate(-25%, -100%); /* Center both vertically and horizontally */
+  width: 280px;
+  background-color: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 16px;
+  z-index: 50;
+  font-size: 0.9rem;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Remove the arrow since it's now centered */
+.nutrition-info::before {
+  display: none;
+}
+
+/* Keep your existing styles */
+.allergen-section h4 {
+  font-size: 1rem;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.nutrition-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: 4px;
+}
+
+.low-stock-alert {
+  background-color: #ecc94b;
+  color: black;
+  padding: 6px;
+  text-align: center;
+  font-size: 14px;
+  margin-top: 8px;
+}
+/* Style the info icon with red circle and black bold text */
+.info-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px; /* Circle diameter */
+  height: 30px; /* Circle diameter */
+  border-radius: 50%;
+  background-color: red;
+  color: black;
+  font-weight: bold;
+  font-size: 16px;
+  text-align: center;
+  cursor: pointer;
+  font-style: italic ;
+}
+
+/* Hover effect for the info icon */
+.info-icon:hover {
+  background-color: #c9302c; /* Darker red on hover */
 }

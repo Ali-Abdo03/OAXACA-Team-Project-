@@ -45,6 +45,9 @@ backend/.recommenders
 # External tool builders
 .externalToolBuilders/
 
+#database
+*.mv.db
+
 # Locally stored "Eclipse launch configurations"
 *.launch
 
