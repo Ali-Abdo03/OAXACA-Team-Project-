@@ -8,6 +8,7 @@ const MenuPage = () => {
   const [showAlert, setShowAlert] = useState(false);
   const [callWaiter, setCallWaiter] = useState(false);
   const [filter, setFilter] = useState("none"); // Default filter is "none"
+   const [hoveredItem, setHoveredItem] = useState(null)
 
   const { cart, addToCart: contextAddToCart } = useContext(CartContext);
 
@@ -66,6 +67,90 @@ const MenuPage = () => {
     setTimeout(() => setCallWaiter(false), 5000);
   };
 
+  const renderNutritionInfo = (item) => {
+    const bgStyle = {
+      backgroundImage: `url(${getImagePath(item.name) || "/placeholder.png"})`,
+    };
+
+    return (
+      <div className="nutrition-info" style={{ width: "300px" }}>
+        <div style={bgStyle} className="absolute inset-0 opacity-20 bg-cover bg-center z-0"></div>
+        <div className="relative z-10">
+          <div className="allergen-section">
+            <h4>Allergen & Nutrition information</h4>
+            <p>This dish contains: {item.allergens || "None"}</p>
+          </div>
+
+          {item.dietaryType === "vegetarian" && (
+            <span className="bg-green-700 inline-block text-white px-2 py-1 rounded mr-1 mb-2">V Vegetarian</span>
+          )}
+          {item.dietaryType === "vegan" && (
+            <span className="bg-green-700 inline-block text-white px-2 py-1 rounded mr-1 mb-2">Ve Vegan</span>
+          )}
+          
+          <div className="nutrition-grid">
+            <div>Energy</div>
+            <div className="text-right">
+              {item.calories || "0"}Kcal
+              <br />
+              {item.kj || "0"}kJ
+            </div>
+
+            <div>Fat</div>
+            <div className="text-right">{item.fat || "0"}g</div>
+
+            <div className="pl-4">of which saturates</div>
+            <div className="text-right">{item.saturates || "0"}g</div>
+
+            <div>Carbohydrates</div>
+            <div className="text-right">{item.carbs || "0"}g</div>
+
+            <div className="pl-4">of which sugars</div>
+            <div className="text-right">{item.sugars || "0"}g</div>
+
+            <div>Fibre</div>
+            <div className="text-right">{item.fibre || "0"}g</div>
+
+            <div>Protein</div>
+            <div className="text-right">{item.protein || "0"}g</div>
+
+            <div>Salt</div>
+            <div className="text-right">{item.salt || "0"}g</div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // **Added logic to render each menu item and show nutrition info on hover**
+  const renderMenuItem = (item) => {
+    return (
+      <div key={item.id} className="menu-item">
+        <img src={getImagePath(item.name) || "/placeholder.svg"} alt={item.name} />
+        <div className="menu-content">
+          <div className="menu-header">
+            <h3>{item.name}</h3>
+            <span className="price">£{item.price.toFixed(2)}</span>
+
+            <div
+              className="info-icon"
+              onMouseEnter={() => setHoveredItem(item.id)} // **Added mouseEnter handler**
+              onMouseLeave={() => setHoveredItem(null)} // **Added mouseLeave handler**
+            >
+              i
+              {hoveredItem === item.id && renderNutritionInfo(item)} {/* **Show nutrition info when hovered** */}
+            </div>
+          </div>
+        </div>
+        <p className="menu-description">{item.description}</p>
+
+        <button onClick={() => handleAddToCart(item)} className="add-to-cart">
+          Add to Cart
+        </button>
+      </div>
+    );
+  };
+
   if (loading)
     return (
       <div className="flex justify-center items-center h-screen">
@@ -108,61 +193,19 @@ const MenuPage = () => {
       {/* SIDES COLUMN */}
       <div className="menu-column">
         <h2>Sides</h2>
-        {menuItems["SIDES"]?.filter(filterItem).map((item) => (
-          <div key={item.id} className="menu-item">
-            <img src={getImagePath(item.name)} alt={item.name} />
-            <div className="menu-content">
-              <div className="menu-header">
-                <h3>{item.name}</h3>
-                <span>£{item.price.toFixed(2)}</span>
-              </div>
-              <p className="menu-description">{item.description}</p>
-              <button onClick={() => handleAddToCart(item)} className="add-to-cart">
-                Add to Cart
-              </button>
-            </div>
-          </div>
-        ))}
+        {menuItems["SIDES"]?.filter(filterItem).map(renderMenuItem)} {/* Render menu items */}
       </div>
 
       {/* MAINS COLUMN */}
       <div className="menu-column">
         <h2>Mains</h2>
-        {menuItems["MAINS"]?.filter(filterItem).map((item) => (
-          <div key={item.id} className="menu-item">
-            <img src={getImagePath(item.name)} alt={item.name} />
-            <div className="menu-content">
-              <div className="menu-header">
-                <h3>{item.name}</h3>
-                <span>£{item.price.toFixed(2)}</span>
-              </div>
-              <p className="menu-description">{item.description}</p>
-              <button onClick={() => handleAddToCart(item)} className="add-to-cart">
-                Add to Cart
-              </button>
-            </div>
-          </div>
-        ))}
+        {menuItems["MAINS"]?.filter(filterItem).map(renderMenuItem)} {/* Render menu items */}
       </div>
 
       {/* DRINKS COLUMN */}
       <div className="menu-column">
         <h2>Drinks</h2>
-        {menuItems["DRINKS"]?.filter(filterItem).map((item) => (
-          <div key={item.id} className="menu-item">
-            <img src={getImagePath(item.name)} alt={item.name} />
-            <div className="menu-content">
-              <div className="menu-header">
-                <h3>{item.name}</h3>
-                <span>£{item.price.toFixed(2)}</span>
-              </div>
-              <p className="menu-description">{item.description}</p>
-              <button onClick={() => handleAddToCart(item)} className="add-to-cart">
-                Add to Cart
-              </button>
-            </div>
-          </div>
-        ))}
+        {menuItems["DRINKS"]?.filter(filterItem).map(renderMenuItem)} {/* Render menu items */}
       </div>
     </div>
   );
