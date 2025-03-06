@@ -10,13 +10,7 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import uk.ac.rhul.cs2810.model.MenuItem;
 import uk.ac.rhul.cs2810.repository.MenuItemRepository;
 
@@ -74,27 +68,44 @@ public class MenuController {
   @PostMapping
   @Operation(summary = "Add a new menu item", description = "Creates a new menu item in the database")
   @ApiResponse(responseCode = "201", description = "Menu item created successfully")
-  public ResponseEntity<?> createMenuItem(@RequestBody MenuItem newItem) {
+  public ResponseEntity<MenuItem> createMenuItem(@RequestBody MenuItem newItem) {
     try {
-      newItem.setId(null);
+      newItem.setId(null); // Ensure Hibernate generates a new ID to prevent duplicate key errors
 
-      // Set default values for category and filter atm, will add fields for these later
       if (newItem.getCategory() == null) {
-        newItem.setCategory(MenuItem.Category.Mains);
+        newItem.setCategory(MenuItem.Category.Mains); // Default category to avoid null constraint
       }
       if (newItem.getFilter() == null) {
-        newItem.setFilter("");
+        newItem.setFilter(""); // Default empty filter to avoid null errors
       }
 
-      // Save menu item
       MenuItem savedItem = menuItemRepository.save(newItem);
       return ResponseEntity.status(HttpStatus.CREATED).body(savedItem);
 
     } catch (Exception e) {
-      // Log the error
-      e.printStackTrace();
       return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-              .body("Error saving menu item: " + e.getMessage());
+              .body(null);
     }
+  }
+
+  /**
+   * Deletes a menu item by its ID.
+   *
+   * @param id the ID of the menu item to delete
+   * @return a ResponseEntity indicating the outcome
+   */
+  @DeleteMapping("/{id}")
+  @Operation(summary = "Delete a menu item", description = "Removes a menu item from the database")
+  @ApiResponses(value = {
+          @ApiResponse(responseCode = "204", description = "Menu item deleted successfully"),
+          @ApiResponse(responseCode = "404", description = "Menu item not found")
+  })
+  public ResponseEntity<Void> deleteMenuItem(@PathVariable Long id) {
+    if (!menuItemRepository.existsById(id)) {
+      return ResponseEntity.notFound().build();
+    }
+
+    menuItemRepository.deleteById(id);
+    return ResponseEntity.noContent().build();
   }
 }

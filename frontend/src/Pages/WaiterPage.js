@@ -65,6 +65,22 @@ export default function WaiterPage() {
     }
   };
 
+  const handleDelete = async (id) => {
+    try {
+      const response = await fetch(`http://localhost:8080/menu/${id}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to delete menu item");
+      }
+
+      setMenuItems(menuItems.filter((item) => item.id !== id)); // Remove item from state
+    } catch (error) {
+      console.error("Error deleting menu item:", error);
+    }
+  };
+
   return (
     <div className="p-4 flex flex-col items-center justify-center w-full" style={{ minHeight: "100vh" }}>
       <h1 className="text-2xl mb-4">Add a New Menu Item</h1>
@@ -149,12 +165,13 @@ export default function WaiterPage() {
               <th className="border p-2">Name</th>
               <th className="border p-2">Price</th>
               <th className="border p-2">Filter</th>
+
             </tr>
           </thead>
           <tbody>
             {menuItems.length === 0 ? (
               <tr>
-                <td colSpan="5" className="text-center p-4">No menu items available.</td>
+                <td colSpan="6" className="text-center p-4">No menu items available.</td>
               </tr>
             ) : (
               menuItems.map((item) => (
@@ -164,6 +181,14 @@ export default function WaiterPage() {
                   <td className="border p-2">{item.name}</td>
                   <td className="border p-2">£{item.price.toFixed(2)}</td>
                   <td className="border p-2">{item.filter || "None"}</td>
+                  <td className="border p-2">
+                    <button
+                      className="bg-red-500 text-white px-2 py-1 rounded"
+                      onClick={() => handleDelete(item.id)}
+                    >
+                      Delete
+                    </button>
+                  </td>
                 </tr>
               ))
             )}
