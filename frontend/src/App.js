@@ -6,6 +6,7 @@ import MenuPage from "./Pages/MenuPage";
 import CheckoutPage from "./Pages/CheckoutPage";
 import OrderPage from "./Pages/OrderPage";
 import OrderConfirmationPage from "./Pages/OrderConfirmationPage";
+import WaiterPage from "./Pages/WaiterPage"
 import "./components/Navbar.css";
 import "./components/Logo.jpg"; 
 import { CartProvider } from "./CartContext";
@@ -31,6 +32,7 @@ function App() {
         <Route path="/checkout" element={<CheckoutPage/>} />
         <Route path="/order-confirmation" element={<OrderConfirmationPage />} />
         <Route path="/orderPage" element={<OrderPage/>}/>
+        <Route path="/waiter" element={<WaiterPage/>}/>
       </Routes>
     </Router>
     </CartProvider>

@@ -11,6 +11,8 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.http.HttpMethod;
+
 
 /**
  * Configuration class for security settings.
@@ -31,6 +33,7 @@ public class SecurityConfig {
     http.csrf((csrf) -> csrf.disable()).cors(withDefaults());
     http.authorizeHttpRequests(auth -> auth
         .requestMatchers("/h2-console/**").permitAll()
+        .requestMatchers(HttpMethod.POST, "/menu").permitAll() // Allow POST requests to /menu
         .anyRequest().permitAll()) // .authenticated() to require login
         .headers(headers -> headers.frameOptions(
            HeadersConfigurer.FrameOptionsConfig::sameOrigin));
