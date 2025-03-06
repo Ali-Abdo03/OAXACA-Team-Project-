@@ -4,6 +4,8 @@ export default function WaiterPage() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
+  const [category, setCategory] = useState("Mains"); // Default category
+  const [filter, setFilter] = useState(""); // Default filter (None)
   const [status, setStatus] = useState("");
   const [menuItems, setMenuItems] = useState([]); // Store menu items
 
@@ -39,8 +41,8 @@ export default function WaiterPage() {
           name: name.trim() || "Unnamed Item",
           description: description.trim() || "No description available",
           price: parseFloat(price) || 0.01, // Default price is a positive number
-          category: "Mains", // Default category
-          filter: "", // Default empty filter
+          category: category, // User-selected category
+          filter: filter || "", // Default empty filter
         }),
       });
 
@@ -53,6 +55,8 @@ export default function WaiterPage() {
       setName("");
       setDescription("");
       setPrice("");
+      setCategory("Mains"); // Reset to default
+      setFilter(""); // Reset to default
 
       fetchMenuItems(); // Refresh menu item list
     } catch (error) {
@@ -63,7 +67,7 @@ export default function WaiterPage() {
 
   return (
     <div className="p-4 flex flex-col items-center justify-center w-full" style={{ minHeight: "100vh" }}>
-      <h1 className="text-2xl mb-4">Add Menu Item</h1>
+      <h1 className="text-2xl mb-4">Add a New Menu Item</h1>
 
       {status && <p className="mb-4">{status}</p>}
 
@@ -100,6 +104,33 @@ export default function WaiterPage() {
             onChange={(e) => setPrice(e.target.value)}
             required
           />
+        </div>
+
+        <div>
+          <label className="block mb-1">Category</label>
+          <select
+            className="border w-full p-2 rounded"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            required
+          >
+            <option value="Sides">Sides</option>
+            <option value="Mains">Mains</option>
+            <option value="Drinks">Drinks</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="block mb-1">Filter</label>
+          <select
+            className="border w-full p-2 rounded"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          >
+            <option value="">None</option>
+            <option value="Vegetarian">Vegetarian</option>
+            <option value="Gluten-Free">Gluten-Free</option>
+          </select>
         </div>
 
         <button className="border rounded p-2 hover:bg-gray-100" type="submit">
