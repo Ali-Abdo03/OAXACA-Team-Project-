@@ -1,10 +1,29 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 export default function WaiterPage() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
   const [status, setStatus] = useState("");
+  const [menuItems, setMenuItems] = useState([]); // Store menu items
+
+  // Fetch all menu items from the backend
+  useEffect(() => {
+    fetchMenuItems();
+  }, []);
+
+  const fetchMenuItems = async () => {
+    try {
+      const response = await fetch("http://localhost:8080/menu");
+      if (!response.ok) {
+        throw new Error("Failed to fetch menu items");
+      }
+      const items = await response.json();
+      setMenuItems(items);
+    } catch (error) {
+      console.error("Error fetching menu items:", error);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -34,6 +53,8 @@ export default function WaiterPage() {
       setName("");
       setDescription("");
       setPrice("");
+
+      fetchMenuItems(); // Refresh menu item list
     } catch (error) {
       console.error(error);
       setStatus("Error adding menu item. Check console for details.");
@@ -41,11 +62,12 @@ export default function WaiterPage() {
   };
 
   return (
-    <div className="p-4 flex flex-col items-center justify-center w-full" style={{ minHeight: "100vh"}}>
-      <h1 className="text-2xl mb-4">Add a New Menu Item</h1>
+    <div className="p-4 flex flex-col items-center justify-center w-full" style={{ minHeight: "100vh" }}>
+      <h1 className="text-2xl mb-4">Add Menu Item</h1>
 
       {status && <p className="mb-4">{status}</p>}
 
+      {/* Form for adding new menu items */}
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 w-full max-w-sm">
         <div>
           <label className="block mb-1">Name</label>
@@ -80,13 +102,43 @@ export default function WaiterPage() {
           />
         </div>
 
-        <button
-          className="border rounded p-2 hover:bg-gray-100"
-          type="submit"
-        >
+        <button className="border rounded p-2 hover:bg-gray-100" type="submit">
           Add Menu Item
         </button>
       </form>
+
+      {/* Display all menu items */}
+      <h2 className="text-2xl mt-6 mb-2">Current Menu Items</h2>
+      <div className="overflow-x-auto w-full max-w-4xl">
+        <table className="border-collapse border border-gray-400 w-full">
+          <thead>
+            <tr className="bg-gray-200">
+              <th className="border p-2">Category</th>
+              <th className="border p-2">Description</th>
+              <th className="border p-2">Name</th>
+              <th className="border p-2">Price</th>
+              <th className="border p-2">Filter</th>
+            </tr>
+          </thead>
+          <tbody>
+            {menuItems.length === 0 ? (
+              <tr>
+                <td colSpan="5" className="text-center p-4">No menu items available.</td>
+              </tr>
+            ) : (
+              menuItems.map((item) => (
+                <tr key={item.id}>
+                  <td className="border p-2">{item.category}</td>
+                  <td className="border p-2">{item.description}</td>
+                  <td className="border p-2">{item.name}</td>
+                  <td className="border p-2">£{item.price.toFixed(2)}</td>
+                  <td className="border p-2">{item.filter || "None"}</td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
