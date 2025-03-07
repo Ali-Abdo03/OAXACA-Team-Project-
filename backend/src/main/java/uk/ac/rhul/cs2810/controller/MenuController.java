@@ -58,8 +58,8 @@ public class MenuController {
           description = "Retrieves a specific menu item using its ID"
   )
   @ApiResponses({
-          @ApiResponse(responseCode = "200", description = "Successfully retrieved the menu item"),
-          @ApiResponse(responseCode = "404", description = "Menu item not found")
+    @ApiResponse(responseCode = "200", description = "Successfully retrieved the menu item"),
+    @ApiResponse(responseCode = "404", description = "Menu item not found")
   })
   public ResponseEntity<MenuItem> getMenuItemById(
           @Parameter(description = "ID of the menu item to retrieve") @PathVariable Long id) {
@@ -108,8 +108,8 @@ public class MenuController {
           description = "Removes a menu item from the database"
   )
   @ApiResponses({
-          @ApiResponse(responseCode = "204", description = "Menu item deleted successfully"),
-          @ApiResponse(responseCode = "404", description = "Menu item not found")
+    @ApiResponse(responseCode = "204", description = "Menu item deleted successfully"),
+    @ApiResponse(responseCode = "404", description = "Menu item not found")
   })
   public ResponseEntity<Void> deleteMenuItem(@PathVariable Long id) {
     if (!menuItemRepository.existsById(id)) {
