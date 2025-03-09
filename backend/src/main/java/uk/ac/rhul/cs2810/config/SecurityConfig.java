@@ -32,6 +32,7 @@ public class SecurityConfig {
     http.csrf((csrf) -> csrf.disable()).cors(withDefaults());
     http.authorizeHttpRequests(auth -> auth
         .requestMatchers("/h2-console/**").permitAll()
+        .requestMatchers("/api/auth/**").permitAll()
         .requestMatchers(HttpMethod.POST, "/menu").permitAll() // Allow POST requests to /menu
         .anyRequest().permitAll()) // .authenticated() to require login
         .headers(headers -> headers.frameOptions(
@@ -48,15 +49,15 @@ public class SecurityConfig {
   @Bean
   public CorsConfigurationSource corsConfigurationSource() {
     CorsConfiguration config = new CorsConfiguration();
-    config.setAllowedOriginPatterns(Arrays.asList("*"));
-    config.setAllowedHeaders(Arrays.asList("*"));
-    config.setAllowedMethods(Arrays.asList("*"));
-    config.setAllowCredentials(false);
-    config.applyPermitDefaultValues();
+    config.setAllowedOrigins(Arrays.asList("http://localhost:3000")); // Explicitly allow frontend origin
+    config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS")); // Explicitly list methods
+    config.setAllowedHeaders(Arrays.asList("*")); // Allow all headers
+    config.setExposedHeaders(Arrays.asList("Authorization")); // Expose headers if needed
+    config.setAllowCredentials(true); // Allow credentials (e.g., cookies, if used)
+    config.setMaxAge(3600L); // Cache preflight response for 1 hour
 
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
     source.registerCorsConfiguration("/**", config);
-
     return source;
   }
 }
