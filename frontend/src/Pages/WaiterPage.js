@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 export default function WaiterPage() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
-  const [category, setCategory] = useState("Mains"); // Default category
-  const [filter, setFilter] = useState(""); // Default filter (None)
+  const [category, setCategory] = useState("Mains");
+  const [filter, setFilter] = useState("");
   const [status, setStatus] = useState("");
-  const [menuItems, setMenuItems] = useState([]); // Store menu items
+  const [menuItems, setMenuItems] = useState([]);
+  const navigate = useNavigate();
 
-  // Fetch all menu items from the backend
   useEffect(() => {
     fetchMenuItems();
   }, []);
@@ -40,9 +41,9 @@ export default function WaiterPage() {
         body: JSON.stringify({
           name: name.trim() || "Unnamed Item",
           description: description.trim() || "No description available",
-          price: parseFloat(price) || 0.01, // Default price is a positive number
-          category: category, // User-selected category
-          filter: filter || "", // Default empty filter
+          price: parseFloat(price) || 0.01,
+          category: category,
+          filter: filter || "",
         }),
       });
 
@@ -55,10 +56,9 @@ export default function WaiterPage() {
       setName("");
       setDescription("");
       setPrice("");
-      setCategory("Mains"); // Reset to default
-      setFilter(""); // Reset to default
-
-      fetchMenuItems(); // Refresh menu item list
+      setCategory("Mains");
+      setFilter("");
+      fetchMenuItems();
     } catch (error) {
       console.error(error);
       setStatus("Error adding menu item. Check console for details.");
@@ -75,125 +75,137 @@ export default function WaiterPage() {
         throw new Error("Failed to delete menu item");
       }
 
-      setMenuItems(menuItems.filter((item) => item.id !== id)); // Remove item from state
+      setMenuItems(menuItems.filter((item) => item.id !== id));
     } catch (error) {
       console.error("Error deleting menu item:", error);
     }
   };
 
+  const handleLogout = () => {
+    navigate('/');
+  };
+
   return (
-    <div className="p-4 flex flex-col items-center justify-center w-full" style={{ minHeight: "100vh" }}>
-      <h1 className="text-2xl mb-4">Add a New Menu Item</h1>
-
-      {status && <p className="mb-4">{status}</p>}
-
-      {/* Form for adding new menu items */}
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4 w-full max-w-sm">
-        <div>
-          <label className="block mb-1">Name</label>
-          <input
-            className="border w-full p-2 rounded"
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-          />
-        </div>
-
-        <div>
-          <label className="block mb-1">Description</label>
-          <textarea
-            className="border w-full p-2 rounded"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            required
-          />
-        </div>
-
-        <div>
-          <label className="block mb-1">Price</label>
-          <input
-            className="border w-full p-2 rounded"
-            type="number"
-            step="0.01"
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
-            required
-          />
-        </div>
-
-        <div>
-          <label className="block mb-1">Category</label>
-          <select
-            className="border w-full p-2 rounded"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            required
+    <div className="waiter-page">
+      <div className="waiter-container">
+        <div className="header">
+          <h1 className="title">Add a New Menu Item</h1>
+          <button
+            className="logout-button"
+            onClick={handleLogout}
           >
-            <option value="Sides">Sides</option>
-            <option value="Mains">Mains</option>
-            <option value="Drinks">Drinks</option>
-          </select>
+            Logout
+          </button>
         </div>
 
-        <div>
-          <label className="block mb-1">Filter</label>
-          <select
-            className="border w-full p-2 rounded"
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-          >
-            <option value="">None</option>
-            <option value="Vegetarian">Vegetarian</option>
-            <option value="Gluten-Free">Gluten-Free</option>
-          </select>
-        </div>
+        {status && <p className="status-message">{status}</p>}
 
-        <button className="border rounded p-2 hover:bg-gray-100" type="submit">
-          Add Menu Item
-        </button>
-      </form>
+        <form onSubmit={handleSubmit} className="menu-form">
+          <div className="form-group">
+            <label className="form-label">Name</label>
+            <input
+              className="form-input"
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+            />
+          </div>
 
-      {/* Display all menu items */}
-      <h2 className="text-2xl mt-6 mb-2">Current Menu Items</h2>
-      <div className="overflow-x-auto w-full max-w-4xl">
-        <table className="border-collapse border border-gray-400 w-full">
-          <thead>
-            <tr className="bg-gray-200">
-              <th className="border p-2">Category</th>
-              <th className="border p-2">Description</th>
-              <th className="border p-2">Name</th>
-              <th className="border p-2">Price</th>
-              <th className="border p-2">Filter</th>
+          <div className="form-group">
+            <label className="form-label">Description</label>
+            <textarea
+              className="form-textarea"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              required
+            />
+          </div>
 
-            </tr>
-          </thead>
-          <tbody>
-            {menuItems.length === 0 ? (
-              <tr>
-                <td colSpan="6" className="text-center p-4">No menu items available.</td>
+          <div className="form-group">
+            <label className="form-label">Price</label>
+            <input
+              className="form-input"
+              type="number"
+              step="0.01"
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">Category</label>
+            <select
+              className="form-select"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              required
+            >
+              <option value="Sides">Sides</option>
+              <option value="Mains">Mains</option>
+              <option value="Drinks">Drinks</option>
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">Filter</label>
+            <select
+              className="form-select"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            >
+              <option value="">None</option>
+              <option value="Vegetarian">Vegetarian</option>
+              <option value="Gluten-Free">Gluten-Free</option>
+            </select>
+          </div>
+
+          <button className="submit-button" type="submit">
+            Add Menu Item
+          </button>
+        </form>
+
+        <h2 className="subtitle">Current Menu Items</h2>
+        <div className="menu-table-container">
+          <table className="menu-table">
+            <thead>
+              <tr className="table-header">
+                <th className="table-th">Category</th>
+                <th className="table-th">Description</th>
+                <th className="table-th">Name</th>
+                <th className="table-th">Price</th>
+                <th className="table-th">Filter</th>
+                <th className="table-th">Action</th>
               </tr>
-            ) : (
-              menuItems.map((item) => (
-                <tr key={item.id}>
-                  <td className="border p-2">{item.category}</td>
-                  <td className="border p-2">{item.description}</td>
-                  <td className="border p-2">{item.name}</td>
-                  <td className="border p-2">£{item.price.toFixed(2)}</td>
-                  <td className="border p-2">{item.filter || "None"}</td>
-                  <td className="border p-2">
-                    <button
-                      className="bg-red-500 text-white px-2 py-1 rounded"
-                      onClick={() => handleDelete(item.id)}
-                    >
-                      Delete
-                    </button>
-                  </td>
+            </thead>
+            <tbody>
+              {menuItems.length === 0 ? (
+                <tr>
+                  <td colSpan="6" className="table-empty">No menu items available.</td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : (
+                menuItems.map((item) => (
+                  <tr key={item.id} className="table-row">
+                    <td className="table-td">{item.category}</td>
+                    <td className="table-td">{item.description}</td>
+                    <td className="table-td">{item.name}</td>
+                    <td className="table-td">£{item.price.toFixed(2)}</td>
+                    <td className="table-td">{item.filter || "None"}</td>
+                    <td className="table-td">
+                      <button
+                        className="delete-button"
+                        onClick={() => handleDelete(item.id)}
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
