@@ -7,6 +7,8 @@ import CheckoutPage from "./Pages/CheckoutPage";
 import OrderPage from "./Pages/OrderPage";
 import OrderConfirmationPage from "./Pages/OrderConfirmationPage";
 import WaiterPage from "./Pages/WaiterPage"
+import WaiterMenuPage from "./Pages/WaiterMenuPage";
+import WaiterDashboardLayout from "./components/WaiterDashboardLayout";
 import "./components/Navbar.css";
 import "./components/Logo.jpg"; 
 import { CartProvider } from "./CartContext";
@@ -33,6 +35,20 @@ function App() {
         <Route path="/order-confirmation" element={<OrderConfirmationPage />} />
         <Route path="/orderPage" element={<OrderPage/>}/>
         <Route path="/waiter" element={<WaiterPage/>}/>
+        <Route path="/waiter/menu" element={<WaiterMenuPage />} />
+        <Route
+            path="/waiter/*"
+            element={
+              <WaiterDashboardLayout>
+                <Routes>
+                  <Route path="menu" element={<WaiterMenuPage />} />
+                  <Route path="adjusting-menu" element={<WaiterPage />} /> {/* Redirect to WaiterPage */} />
+                  <Route path="availability" element={<div>Availability Placeholder</div>} />
+                  <Route path="status-of-orders" element={<div>Status of Orders Placeholder</div>} />
+                  <Route path="notifications" element={<div>Notifications Placeholder</div>} />
+                </Routes>
+              </WaiterDashboardLayout>
+            }/>
       </Routes>
     </Router>
     </CartProvider>

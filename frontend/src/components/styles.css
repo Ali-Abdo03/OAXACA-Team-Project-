@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;700&family=Lora:wght@400;500&display=swap');
 tbody tr:nth-child(even) {
   background-color: #f3f3f3;
 }
@@ -473,4 +474,637 @@ tbody tr:nth-child(even) {
 /* Hover effect for the info icon */
 .info-icon:hover {
   background-color: #c9302c; /* Darker red on hover */
+}
+
+.popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.popup-content {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  width: 400px;
+  max-width: 90%;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.popup-content h2 {
+  margin-top: 0;
+  text-align: center;
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: space-between;
+}
+
+.button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  background-color: #ff6200; /* Matches the orange button color */
+  color: white;
+}
+
+.button.cancel {
+  background-color: #ccc;
+}
+
+.error-message {
+  color: red;
+  text-align: center;
+  margin-bottom: 15px;
+}
+.logout-button {
+  background-color: #ff4444; /* Red color */
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  color: white;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.logout-button:hover {
+  background-color: #cc0000; /* Darker red on hover */
+}
+/* Waiter Page Container */
+.waiter-page {
+  background-color: #f5f0e1; /* Light beige background, like parchment or linen */
+  background-image: linear-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(0, 0, 0, 0.05) 1px, transparent 1px); /* Subtle grid texture */
+  background-size: 20px 20px; /* Texture size */
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Playfair Display', serif; /* Elegant serif font for a restaurant vibe */
+}
+
+/* Main Container */
+.waiter-container {
+  max-width: 1200px;
+  width: 100%;
+  padding: 20px;
+}
+
+/* Header Section */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.title {
+  font-size: 2.5rem;
+  color: #8b0000; /* Deep red for a restaurant feel */
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.logout-button {
+  background-color: #ff4444; /* Red color for logout */
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  color: white;
+  font-size: 1rem;
+  font-family: 'Roboto', sans-serif; /* Modern sans-serif for buttons */
+  font-weight: 500;
+  transition: background-color 0.3s ease;
+}
+
+.logout-button:hover {
+  background-color: #cc0000; /* Darker red on hover */
+}
+
+/* Status Message */
+.status-message {
+  text-align: center;
+  color: #4a4a4a;
+  font-size: 1.1rem;
+  margin-bottom: 20px;
+  font-style: italic;
+}
+
+/* Form Section */
+.menu-form {
+  background-color: #fffaf0; /* Creamy white background for the form */
+  padding: 25px;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  margin-bottom: 40px;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-label {
+  display: block;
+  font-size: 1.1rem;
+  color: #8b0000;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.form-input,
+.form-textarea,
+.form-select {
+  width: 100%;
+  padding: 10px;
+  border: 2px solid #d3c7a7; /* Light beige border */
+  border-radius: 5px;
+  font-size: 1rem;
+  font-family: 'Roboto', sans-serif;
+  background-color: #fefefe;
+  transition: border-color 0.3s ease;
+}
+
+.form-input:focus,
+.form-textarea:focus,
+.form-select:focus {
+  border-color: #ff6200; /* Orange focus to match app theme */
+  outline: none;
+}
+
+.form-textarea {
+  height: 100px;
+  resize: vertical;
+}
+
+.submit-button {
+  background-color: #ff6200; /* Orange to match app theme */
+  padding: 12px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  color: white;
+  font-size: 1.1rem;
+  font-family: 'Roboto', sans-serif;
+  font-weight: 500;
+  width: 100%;
+  transition: background-color 0.3s ease;
+}
+
+.submit-button:hover {
+  background-color: #e55b00; /* Darker orange on hover */
+}
+
+/* Table Section */
+.subtitle {
+  font-size: 2rem;
+  color: #8b0000;
+  text-align: center;
+  margin-bottom: 20px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.menu-table-container {
+  background-color: #fffaf0;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  overflow-x: auto;
+}
+
+.menu-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Roboto', sans-serif;
+}
+
+.table-header {
+  background-color: #8b0000; /* Deep red header */
+  color: white;
+}
+
+.table-th {
+  padding: 12px;
+  font-weight: 600;
+  text-align: left;
+  font-size: 1rem;
+}
+
+.table-row:nth-child(even) {
+  background-color: #f5f0e1; /* Light beige for alternating rows */
+}
+
+.table-row:hover {
+  background-color: #e8e0c8; /* Slightly darker beige on hover */
+}
+
+.table-td {
+  padding: 12px;
+  border-bottom: 1px solid #d3c7a7;
+  font-size: 0.95rem;
+  color: #4a4a4a;
+}
+
+.table-empty {
+  text-align: center;
+  padding: 20px;
+  color: #4a4a4a;
+  font-style: italic;
+}
+
+.delete-button {
+  background-color: #ff4444;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  color: white;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background-color 0.3s ease;
+}
+
+.delete-button:hover {
+  background-color: #cc0000;
+}
+/* Existing styles remain unchanged */
+
+/* Waiter Dashboard Layout */
+.waiter-dashboard-layout {
+  position: relative;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Toggle Button (Tacos Icon) */
+.sidebar-toggle {
+  position: fixed;
+  top: 100px;
+  left: 20px;
+  z-index: 1000;
+  background: linear-gradient(135deg, #5C4033, #3F2A1D); /* Brown gradient */
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  font-size: 1.8rem;
+  cursor: pointer;
+  border-radius: 50%;
+  box-shadow: 0 4px 15px rgba(60, 42, 29, 0.3); /* Shadow matching brown */
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-toggle:hover {
+  background: linear-gradient(135deg, #3F2A1D, #7A5A3D); /* Lighter brown gradient on hover */
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(60, 42, 29, 0.4);
+}
+
+/* Close Button */
+.close-button {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: transparent;
+  color: #fff;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 5px;
+  z-index: 1001;
+  transition: color 0.3s ease, transform 0.3s ease;
+}
+
+.close-button:hover {
+  color: #ff8c42; /* Softer orange for hover */
+  transform: rotate(90deg);
+}
+
+/* Sidebar */
+.sidebar {
+  width: 280px;
+  background: linear-gradient(180deg, #5C4033, #3F2A1D); /* Brown gradient */
+  color: white;
+  padding: 30px 20px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100%;
+  overflow-y: auto;
+  z-index: 999;
+  transform: translateX(-100%);
+  transition: transform 0.4s ease-out;
+  border-radius: 0 10px 0 0;
+  box-shadow: 5px 0 20px rgba(0, 0, 0, 0.2);
+}
+
+/* Sidebar Open State */
+.sidebar.open {
+  transform: translateX(0);
+}
+
+/* Sidebar Title */
+.sidebar-title {
+  font-size: 2rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 30px;
+  font-family: 'Cormorant Garamond', serif; /* Classy font for title */
+  color: #fffaf0; /* Creamy white */
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  position: relative;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Sidebar Menu */
+.sidebar-menu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  padding: 15px 20px;
+  color: #fffaf0;
+  text-decoration: none;
+  font-family: 'Lora', serif; /* Classy font for links */
+  font-size: 1.1rem;
+  font-weight: 400;
+  transition: all 0.3s ease;
+  border-radius: 5px;
+  margin: 5px 0;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+  background: linear-gradient(90deg, #ff8c42, #ffb07a); /* Softer orange gradient */
+  color: #fff;
+  transform: translateX(5px);
+  box-shadow: 0 2px 10px rgba(255, 98, 0, 0.3);
+}
+
+.sidebar-link::before {
+  content: "➤";
+  margin-right: 10px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.sidebar-link:hover::before,
+.sidebar-link.active::before {
+  opacity: 1;
+}
+
+/* Main Content */
+.main-content {
+  padding: 20px;
+  flex: 1;
+}
+/* Checkout Page Styles */
+.checkout-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  background-color: #fffaf0; /* Creamy beige background */
+  min-height: 100vh;
+}
+
+.checkout-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.checkout-header h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.5rem;
+  color: #5C4033; /* Deep brown */
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.error-message {
+  background-color: #ffcccc; /* Light red for errors */
+  color: #8b0000; /* Deep red text */
+  padding: 15px;
+  border-radius: 5px;
+  margin-bottom: 20px;
+  text-align: center;
+  font-family: 'Lora', serif;
+  font-size: 1rem;
+}
+
+.checkout-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.order-summary {
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.order-summary h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.8rem;
+  color: #5C4033;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #3F2A1D;
+  padding-bottom: 10px;
+}
+
+.cart-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 0;
+  border-bottom: 1px solid #e0d7c1; /* Light beige line */
+}
+
+.cart-item:last-child {
+  border-bottom: none;
+}
+
+.item-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.item-name {
+  font-family: 'Lora', serif;
+  font-size: 1.2rem;
+  color: #3F2A1D;
+  margin: 0;
+}
+
+.item-price {
+  font-family: 'Lora', serif;
+  font-size: 1rem;
+  color: #7A5A3D;
+  margin: 5px 0 0;
+}
+
+.quantity-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.quantity-input {
+  width: 60px;
+  padding: 5px;
+  border: 1px solid #3F2A1D;
+  border-radius: 5px;
+  font-family: 'Lora', serif;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.remove-button {
+  background-color: #ff8c42;
+  color: white;
+  border: none;
+  padding: 5px 15px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-family: 'Lora', serif;
+  font-size: 0.9rem;
+  transition: background-color 0.3s ease;
+}
+
+.remove-button:hover {
+  background-color: #ff6200;
+}
+
+.total-section {
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #e0d7c1;
+}
+
+.total-amount {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5rem;
+  color: #5C4033;
+  font-weight: 700;
+  text-align: right;
+}
+
+.customer-form {
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.customer-form h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.8rem;
+  color: #5C4033;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #3F2A1D;
+  padding-bottom: 10px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-label {
+  font-family: 'Lora', serif;
+  font-size: 1rem;
+  color: #3F2A1D;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #3F2A1D;
+  border-radius: 5px;
+  font-family: 'Lora', serif;
+  font-size: 1rem;
+  box-sizing: border-box;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: #ff8c42;
+  box-shadow: 0 0 5px rgba(255, 140, 66, 0.5);
+}
+
+textarea.form-input {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.submit-button {
+  background-color: #5C4033;
+  color: white;
+  border: none;
+  padding: 12px 25px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.2rem;
+  width: 100%;
+  transition: background-color 0.3s ease;
+}
+
+.submit-button:hover:not(:disabled) {
+  background-color: #7A5A3D;
+}
+
+.submit-button:disabled {
+  background-color: #a3917f;
+  cursor: not-allowed;
+}
+
+.text-gray-500 {
+  color: #7A5A3D;
+  font-family: 'Lora', serif;
+  text-align: center;
 }
