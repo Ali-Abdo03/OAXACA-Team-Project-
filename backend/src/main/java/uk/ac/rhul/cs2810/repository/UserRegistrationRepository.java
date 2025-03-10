@@ -1,10 +1,8 @@
 package uk.ac.rhul.cs2810.repository;
 
 import java.util.Optional;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
-
 import uk.ac.rhul.cs2810.model.UserRegistration;
 
 /**
@@ -18,12 +16,13 @@ import uk.ac.rhul.cs2810.model.UserRegistration;
 
 @Repository
 public interface UserRegistrationRepository extends JpaRepository<UserRegistration, Long> {
-	 /**
-     * Find a user by their username.
-     *
-     * @param userName the username to search for
-     * @return an Optional containing the user if found, or empty if not found
-     */
-    Optional<UserRegistration> findByUserName(String userName);
 
+  /**
+   * Find a user by their username.
+   *
+   * @param userName the username to search for
+   * @return an Optional containing the user if found, or empty if not found
+   */
+
+  Optional<UserRegistration> findByUserName(String userName);
 }
