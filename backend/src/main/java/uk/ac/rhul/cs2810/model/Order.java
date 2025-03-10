@@ -47,6 +47,17 @@ public class Order {
   @Column(nullable = false)
   private double totalPrice;
   
+  @Column(nullable = true)
+  private Integer tableNumber;
+  
+  public Integer getTableNumber() {
+    return tableNumber;
+  }
+
+  public void setTableNumber(Integer tableNumber) {
+    this.tableNumber = tableNumber;
+  }
+  
   public double getTotalPrice() {
     return totalPrice;
   }
@@ -137,5 +148,10 @@ public class Order {
 
   public void setStatus(OrderStatus status) {
     this.status = status;
+  }
+  
+  //Add missing getter for status
+  public OrderStatus getStatus() {
+    return status;
   }
 }
