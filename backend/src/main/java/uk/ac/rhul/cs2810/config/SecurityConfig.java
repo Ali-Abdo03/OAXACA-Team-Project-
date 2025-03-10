@@ -50,7 +50,8 @@ public class SecurityConfig {
   public CorsConfigurationSource corsConfigurationSource() {
     CorsConfiguration config = new CorsConfiguration();
     config.setAllowedOrigins(Arrays.asList("http://localhost:3000")); // Explicitly allow frontend origin
-    config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS")); // Explicitly list methods
+    config.setAllowedMethods(Arrays.asList("GET", "POST",
+        "PUT", "DELETE", "OPTIONS")); // Explicitly list methods
     config.setAllowedHeaders(Arrays.asList("*")); // Allow all headers
     config.setExposedHeaders(Arrays.asList("Authorization")); // Expose headers if needed
     config.setAllowCredentials(true); // Allow credentials (e.g., cookies, if used)
