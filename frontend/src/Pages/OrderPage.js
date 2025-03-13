@@ -47,6 +47,17 @@ const OrderPage = () => {
             </button>
           </div>
         </div>
+
+        <div className="side kitchen">
+            <div className="content">
+                <h2>Kitchen Staff</h2>
+                <p>
+                    This panel is for the kitchen staff to view and manage incoming orders.
+                    Orders will appear here as soon as they are placed.
+                </p>
+                <a href="/kitchen-staff/" className="button">View Orders</a>
+            </div>
+        </div>
       </div>
 
       <div className="footer">
