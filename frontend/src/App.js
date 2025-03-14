@@ -12,7 +12,7 @@ import WaiterPage from "./Pages/WaiterPage"
 import WaiterMenuPage from "./Pages/WaiterMenuPage";
 import OrderStatusPage from "./Pages/OrderStatusPage";
 import WaiterDashboardLayout from "./components/WaiterDashboardLayout";
->>>>>>> Stashed changes
+import KitchenStaffPage from "./Pages/KitchenStaffPage";
 import "./components/Navbar.css";
 import "./components/Logo.jpg"; 
 import { CartProvider } from "./CartContext";
@@ -53,6 +53,7 @@ function App() {
                 </Routes>
               </WaiterDashboardLayout>
             }/>
+        <Route path="/kitchen-staff" element={<KitchenStaffPage />} />
       </Routes>
     </Router>
     </CartProvider>
