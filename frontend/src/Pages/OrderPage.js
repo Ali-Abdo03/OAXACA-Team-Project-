@@ -47,6 +47,17 @@ const OrderPage = () => {
             </button>
           </div>
         </div>
+
+        <div className="side kitchen">
+            <div className="content">
+                <h2>Kitchen Staff</h2>
+                <p>
+                    As a kitchen staff member, you have access to the order dashboard where you can
+                    manage customer orders, notify waiters when an order is ready and track how long it takes.
+                </p>
+                <a href="/kitchen-staff/" className="button">View Orders</a>
+            </div>
+        </div>
       </div>
 
       <div className="footer">
