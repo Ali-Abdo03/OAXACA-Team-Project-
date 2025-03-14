@@ -21,7 +21,7 @@ function Navbar() {
             {location.pathname === '/' && (
                 <div className="nav-right">
                     <ul className="nav-links">
-                        <li><Link to="/waiter">Waiter</Link></li>
+                        <li><Link to="/waiter/menu">Waiter</Link></li>
                         <li><Link to="/kitchen-staff">Kitchen Staff</Link></li>
                     </ul>
                 </div>
