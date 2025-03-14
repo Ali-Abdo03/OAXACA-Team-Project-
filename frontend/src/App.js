@@ -6,9 +6,13 @@ import MenuPage from "./Pages/MenuPage";
 import CheckoutPage from "./Pages/CheckoutPage";
 import OrderPage from "./Pages/OrderPage";
 import OrderConfirmationPage from "./Pages/OrderConfirmationPage";
+<<<<<<< Updated upstream
+=======
 import WaiterPage from "./Pages/WaiterPage"
 import WaiterMenuPage from "./Pages/WaiterMenuPage";
+import OrderStatusPage from "./Pages/OrderStatusPage";
 import WaiterDashboardLayout from "./components/WaiterDashboardLayout";
+>>>>>>> Stashed changes
 import "./components/Navbar.css";
 import "./components/Logo.jpg"; 
 import { CartProvider } from "./CartContext";
