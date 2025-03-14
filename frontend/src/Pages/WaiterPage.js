@@ -61,6 +61,8 @@ export default function WaiterPage() {
       fetchMenuItems();
     } catch (error) {
       console.error(error);
+      console.log(`${name} - ${description} - ${price} - ${category} - ${filter}`);
+
       setStatus("Error adding menu item. Check console for details.");
     }
   };

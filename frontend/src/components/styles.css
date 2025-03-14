@@ -410,9 +410,6 @@ tbody tr:nth-child(even) {
 .navbar-dark {
   background: rgba(0, 0, 0, 0.8);
   color: white;
-<<<<<<< Updated upstream
-}
-=======
 }
 
 /* Nutrition info overlay */
@@ -1491,5 +1488,3 @@ textarea.form-input {
     margin-top: 10px;
   }
 }
-
->>>>>>> Stashed changes

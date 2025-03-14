@@ -6,8 +6,6 @@ import MenuPage from "./Pages/MenuPage";
 import CheckoutPage from "./Pages/CheckoutPage";
 import OrderPage from "./Pages/OrderPage";
 import OrderConfirmationPage from "./Pages/OrderConfirmationPage";
-<<<<<<< Updated upstream
-=======
 import WaiterPage from "./Pages/WaiterPage"
 import WaiterMenuPage from "./Pages/WaiterMenuPage";
 import OrderStatusPage from "./Pages/OrderStatusPage";
@@ -46,13 +44,13 @@ function App() {
               <WaiterDashboardLayout>
                 <Routes>
                   <Route path="menu" element={<WaiterMenuPage />} />
-                  <Route path="adjusting-menu" element={<WaiterPage />} /> {/* Redirect to WaiterPage */} />
+                  <Route path="adjusting-menu" element={<WaiterPage />} /> {/* Redirect to WaiterPage */}
                   <Route path="availability" element={<div>Availability Placeholder</div>} />
-                  <Route path="status-of-orders" element={<div>Status of Orders Placeholder</div>} />
+                  <Route path="status-of-orders" element={<OrderStatusPage/>} />
                   <Route path="notifications" element={<div>Notifications Placeholder</div>} />
                 </Routes>
               </WaiterDashboardLayout>
-            }/>
+            } />
         <Route path="/kitchen-staff" element={<KitchenStaffPage />} />
       </Routes>
     </Router>
