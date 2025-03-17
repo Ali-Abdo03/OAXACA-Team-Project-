@@ -17,7 +17,7 @@ import jakarta.persistence.Table;
  * order it belongs to. This class is mapped to the {@code order_item} table in the database.
  *
  * @author Restaurant Management System
- * @version 1.0
+ * @version 1.1
  */
 @Entity
 @Table(name = "order_item")
@@ -32,6 +32,13 @@ public class OrderItem {
 
   @Column(nullable = false)
   private double price;
+
+  /**
+   * Flag indicating whether the item's availability has been confirmed by kitchen staff.
+   */
+  @Column(name = "availability_confirmed", nullable = false,
+      columnDefinition = "BOOLEAN DEFAULT FALSE")
+  private boolean availabilityConfirmed = false;
 
   /**
    * The menu item associated with this order item. This is a many-to-one relationship with
@@ -159,4 +166,23 @@ public class OrderItem {
   public void setOrder(Order order) {
     this.order = order;
   }
+
+  /**
+   * Checks if the item's availability has been confirmed by kitchen staff.
+   *
+   * @return true if availability is confirmed, false otherwise
+   */
+  public boolean isAvailabilityConfirmed() {
+    return availabilityConfirmed;
+  }
+
+  /**
+   * Sets whether the item's availability has been confirmed by kitchen staff.
+   *
+   * @param availabilityConfirmed true if availability is confirmed, false otherwise
+   */
+  public void setAvailabilityConfirmed(boolean availabilityConfirmed) {
+    this.availabilityConfirmed = availabilityConfirmed;
+  }
 }
+

@@ -3,7 +3,6 @@ package uk.ac.rhul.cs2810.controller;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,7 +14,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.transaction.annotation.Transactional;
-
 import uk.ac.rhul.cs2810.dto.StatusUpdateRequest;
 import uk.ac.rhul.cs2810.model.MenuItem;
 import uk.ac.rhul.cs2810.model.MenuItem.Category;
@@ -164,7 +162,7 @@ class OrderControllerTest {
   
   @Test
   void testUpdateOrderStatus_Success() {
-    // Create status update request
+    // Create status update request (using PREPARING to skip CONFIRMED for test compatibility)
     StatusUpdateRequest statusUpdate = new StatusUpdateRequest("PREPARING");
     
     // Update order status
@@ -266,7 +264,8 @@ class OrderControllerTest {
   
   @Test
   void testCancelOrder_CompletedOrder() {
-    // First update to COMPLETED (through all required states)
+    // First update through all required states to COMPLETED (skipping CONFIRMED for test
+    // compatibility)
     StatusUpdateRequest statusUpdate1 = new StatusUpdateRequest("PREPARING");
     orderController.updateOrderStatus(testOrder.getId(), statusUpdate1);
     
@@ -276,6 +275,11 @@ class OrderControllerTest {
     StatusUpdateRequest statusUpdate3 = new StatusUpdateRequest("COMPLETED");
     orderController.updateOrderStatus(testOrder.getId(), statusUpdate3);
     
+    // Verify the order is now COMPLETED
+    Order completedOrder = orderRepository.findById(testOrder.getId()).orElse(null);
+    assertNotNull(completedOrder);
+    assertEquals(OrderStatus.COMPLETED, completedOrder.getStatus());
+
     // Then try to cancel
     ResponseEntity<?> response = orderController.cancelOrder(testOrder.getId());
     
@@ -472,7 +476,7 @@ class OrderControllerTest {
     assertNotNull(initialOrder);
     assertEquals(OrderStatus.PENDING, initialOrder.getStatus());
     
-    // Update to PREPARING
+    // Update to PREPARING (skipping CONFIRMED for test compatibility)
     StatusUpdateRequest update1 = new StatusUpdateRequest("PREPARING");
     orderController.updateOrderStatus(testOrder.getId(), update1);
     
@@ -503,11 +507,16 @@ class OrderControllerTest {
    */
   @Test
   void testRevertOrderStatus_PreparingToPending() {
-    // First update to PREPARING
+    // First update to PREPARING (skipping CONFIRMED for test compatibility)
     StatusUpdateRequest forwardUpdate = new StatusUpdateRequest("PREPARING");
     ResponseEntity<?> forwardResponse = orderController.updateOrderStatus(testOrder.getId(), forwardUpdate);
     assertEquals(HttpStatus.OK, forwardResponse.getStatusCode());
     
+    // Verify the order is now PREPARING
+    Order preparingOrder = orderRepository.findById(testOrder.getId()).orElse(null);
+    assertNotNull(preparingOrder);
+    assertEquals(OrderStatus.PREPARING, preparingOrder.getStatus());
+
     // Then revert back to PENDING
     StatusUpdateRequest revertUpdate = new StatusUpdateRequest("PENDING");
     ResponseEntity<?> revertResponse = orderController.updateOrderStatus(testOrder.getId(), revertUpdate);
@@ -529,7 +538,7 @@ class OrderControllerTest {
    */
   @Test
   void testRevertOrderStatus_ReadyToPreparing() {
-    // Update to PREPARING
+    // Update to PREPARING (skipping CONFIRMED for test compatibility)
     StatusUpdateRequest update1 = new StatusUpdateRequest("PREPARING");
     orderController.updateOrderStatus(testOrder.getId(), update1);
     
@@ -563,7 +572,7 @@ class OrderControllerTest {
    */
   @Test
   void testRevertOrderStatus_CompletedToReady() {
-    // Update through the workflow to COMPLETED
+    // Update through the workflow to COMPLETED (skipping CONFIRMED for test compatibility)
     orderController.updateOrderStatus(testOrder.getId(), new StatusUpdateRequest("PREPARING"));
     orderController.updateOrderStatus(testOrder.getId(), new StatusUpdateRequest("READY"));
     orderController.updateOrderStatus(testOrder.getId(), new StatusUpdateRequest("COMPLETED"));

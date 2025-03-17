@@ -21,7 +21,7 @@ import java.util.List;
  * list of order items. This class is mapped to the {@code orders} table in the database.
  *
  * @author Restaurant Management System
- * @version 1.0
+ * @version 1.1
  */
 @Entity
 @Table(name = "orders")
@@ -38,7 +38,7 @@ public class Order {
    * Enum that represents the status of an order.
    */
   public enum OrderStatus {
-    PENDING, PREPARING, READY, COMPLETED, CANCELLED
+    PENDING, CONFIRMED, PREPARING, READY, COMPLETED, CANCELLED
   }
 
   @Enumerated(EnumType.STRING)
@@ -50,6 +50,13 @@ public class Order {
 
   @Column(nullable = true)
   private Integer tableNumber;
+
+  /**
+   * Timestamp when the order was confirmed by kitchen staff. This is set when the order status
+   * changes to CONFIRMED.
+   */
+  @Column(name = "confirmed_time", nullable = true)
+  private String confirmedTime;
 
   /**
    * The list of items in this order. This is a bidirectional relationship with OrderItem. The
@@ -224,4 +231,23 @@ public class Order {
   public void setItems(List<OrderItem> items) {
     this.items = items;
   }
+
+  /**
+   * Gets the time when the order was confirmed by kitchen staff.
+   *
+   * @return the confirmed time
+   */
+  public String getConfirmedTime() {
+    return confirmedTime;
+  }
+
+  /**
+   * Sets the time when the order was confirmed by kitchen staff.
+   *
+   * @param confirmedTime the confirmed time to set
+   */
+  public void setConfirmedTime(String confirmedTime) {
+    this.confirmedTime = confirmedTime;
+  }
 }
+
