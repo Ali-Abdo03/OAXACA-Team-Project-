@@ -1,76 +1,132 @@
-import React, { useState, useEffect, useContext } from "react";
-import { CartContext } from "../CartContext";
+"use client"
+
+import { useState, useEffect, useContext } from "react"
+import { useLocation, useNavigate } from "react-router-dom"
+import { CartContext } from "../CartContext"
 
 const MenuPage = () => {
-  const [menuItems, setMenuItems] = useState({});
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [showAlert, setShowAlert] = useState(false);
-  const [callWaiter, setCallWaiter] = useState(false);
-  const [filter, setFilter] = useState("none"); // Default filter is "none"
-   const [hoveredItem, setHoveredItem] = useState(null)
+  const [menuItems, setMenuItems] = useState({})
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [showAlert, setShowAlert] = useState(false)
+  const [callWaiter, setCallWaiter] = useState(false)
+  const [filter, setFilter] = useState("none") // Default filter is "none"
+  const [hoveredItem, setHoveredItem] = useState(null)
+  const [category, setCategory] = useState("All") // Added missing category state
 
-  const { cart, addToCart: contextAddToCart } = useContext(CartContext);
+  const location = useLocation()
+  const navigate = useNavigate()
+
+  const { cart, addToCart: contextAddToCart } = useContext(CartContext)
 
   useEffect(() => {
-    fetchMenuItems();
-  }, []);
+    const tableNumber = localStorage.getItem("tableNumber")
+    if (!tableNumber) {
+      navigate("/table-number")
+      return
+    }
+    // If we have a table number, proceed with fetching menu items
+  }, [navigate])
+
+  useEffect(() => {
+    fetchMenuItems()
+  }, [])
 
   const fetchMenuItems = async () => {
     try {
-      const response = await fetch("http://localhost:8080/menu");
+      const response = await fetch("http://localhost:8080/menu")
       if (!response.ok) {
-        throw new Error("Failed to fetch menu items");
+        throw new Error("Failed to fetch menu items")
       }
-      const items = await response.json();
+      const items = await response.json()
 
-      console.log("Fetched menu items:", items); // Debugging log to check data
+      console.log("Fetched menu items:", items) // Debugging log to check data
 
       if (!Array.isArray(items) || items.length === 0) {
-        throw new Error("No menu items found");
+        throw new Error("No menu items found")
       }
 
       const categorizedItems = items.reduce((acc, item) => {
-        const category = item.category ? item.category.toUpperCase() : "UNCATEGORIZED";
-        if (!acc[category]) acc[category] = [];
-        acc[category].push(item);
-        return acc;
-      }, {});
+        const category = item.category ? item.category.toUpperCase() : "UNCATEGORIZED"
+        if (!acc[category]) acc[category] = []
+        acc[category].push(item)
+        return acc
+      }, {})
 
-      setMenuItems(categorizedItems);
-      setLoading(false);
+      setMenuItems(categorizedItems)
+      setLoading(false)
     } catch (err) {
-      console.error("Error fetching menu:", err);
-      setError(err.message);
-      setLoading(false);
+      console.error("Error fetching menu:", err)
+      setError(err.message)
+      setLoading(false)
     }
-  };
+  }
+
+  const handleCategoryClick = (selectedCategory) => {
+    setCategory(selectedCategory)
+  }
 
   const handleAddToCart = (item) => {
-    contextAddToCart(item);
-    setShowAlert(true);
-    setTimeout(() => setShowAlert(false), 2000);
-  };
+    contextAddToCart(item)
+    setShowAlert(true)
+    setTimeout(() => setShowAlert(false), 2000)
+  }
 
   const getImagePath = (itemName) => {
-    const formattedName = itemName.toLowerCase().replace(/\s+/g, "-");
-    return `${formattedName}.png`;
-  };
+    const formattedName = itemName.toLowerCase().replace(/\s+/g, "-")
+    return `${formattedName}.png`
+  }
 
   const filterItem = (item) => {
-    if (filter === "none") return true; // Show all items
-    return item.filter && item.filter.includes(filter); // Check `filter` column in database
-  };
+    if (filter === "none") return true // Show all items
+    return item.filter && item.filter.includes(filter) // Check `filter` column in database
+  }
 
-  const handleCallWaiter = () => {
-    setCallWaiter(true);
-    setTimeout(() => setCallWaiter(false), 5000);
-  };
+  // Merged handleCallWaiter function with backend integration
+  const handleCallWaiter = async () => {
+    // Get the table number from localStorage or prompt the user
+    let tableNumber = localStorage.getItem("tableNumber")
+
+    if (!tableNumber) {
+      const userInput = prompt("Please enter your table number:")
+      if (!userInput || isNaN(Number.parseInt(userInput)) || Number.parseInt(userInput) <= 0) {
+        alert("Please enter a valid table number")
+        return
+      }
+      tableNumber = userInput
+      localStorage.setItem("tableNumber", tableNumber)
+    }
+
+    setCallWaiter(true)
+
+    try {
+      const response = await fetch(`http://localhost:8080/customer/call-waiter/${tableNumber}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      })
+
+      const data = await response.json()
+
+      if (data.success) {
+        // Keep the button active for 30 seconds if successful
+        setTimeout(() => setCallWaiter(false), 30000)
+      } else {
+        alert(data.message || "Failed to call waiter. Please try again.")
+        setCallWaiter(false)
+      }
+    } catch (error) {
+      console.error("Error calling waiter:", error)
+      alert("Failed to call waiter. Please try again.")
+      setCallWaiter(false)
+    }
+  }
 
   const renderNutritionInfo = (item) => {
     const bgStyle = {
       backgroundImage: `url(${getImagePath(item.name) || "/placeholder.png"})`,
-    };
+    }
 
     return (
       <div className="nutrition-info" style={{ width: "300px" }}>
@@ -87,7 +143,7 @@ const MenuPage = () => {
           {item.dietaryType === "vegan" && (
             <span className="bg-green-700 inline-block text-white px-2 py-1 rounded mr-1 mb-2">Ve Vegan</span>
           )}
-          
+
           <div className="nutrition-grid">
             <div>Energy</div>
             <div className="text-right">
@@ -119,10 +175,10 @@ const MenuPage = () => {
           </div>
         </div>
       </div>
-    );
-  };
+    )
+  }
 
-  // **Added logic to render each menu item and show nutrition info on hover**
+  // Added logic to render each menu item and show nutrition info on hover
   const renderMenuItem = (item) => {
     return (
       <div key={item.id} className="menu-item">
@@ -134,11 +190,10 @@ const MenuPage = () => {
 
             <div
               className="info-icon"
-              onMouseEnter={() => setHoveredItem(item.id)} // **Added mouseEnter handler**
-              onMouseLeave={() => setHoveredItem(null)} // **Added mouseLeave handler**
+              onMouseEnter={() => setHoveredItem(item.id)} // Added mouseEnter handler
+              onMouseLeave={() => setHoveredItem(null)} // Added mouseLeave handler
             >
-              i
-              {hoveredItem === item.id && renderNutritionInfo(item)} {/* **Show nutrition info when hovered** */}
+              i{hoveredItem === item.id && renderNutritionInfo(item)} {/* Show nutrition info when hovered */}
             </div>
           </div>
         </div>
@@ -148,46 +203,55 @@ const MenuPage = () => {
           Add to Cart
         </button>
       </div>
-    );
-  };
+    )
+  }
 
-  if (loading)
-    return (
-      <div className="flex justify-center items-center h-screen">
-        Loading menu...
-      </div>
-    );
-  if (error) return <div className="text-red-500 text-center p-4">Error: {error}</div>;
+  if (loading) return <div className="flex justify-center items-center h-screen">Loading menu...</div>
+  if (error) return <div className="text-red-500 text-center p-4">Error: {error}</div>
 
   return (
     <div className="menu-container">
       <div className="filter">
         <span className="filter-label">Filter</span>
-        <select
-          name="filter"
-          id="filter"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        >
+        <select name="filter" id="filter" value={filter} onChange={(e) => setFilter(e.target.value)}>
           <option value="none">None</option>
           <option value="vegetarian">Vegetarian</option>
           <option value="gluten-free">Gluten-free</option>
         </select>
       </div>
 
-      {showAlert && (
-        <div className="fixed top-24 right-4 z-50 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg">
-          Item added to cart!
-        </div>
-      )}
+      {showAlert && <div className="item-added-alert">Item added to cart!</div>}
 
       <div className="callwaiter">
+        {localStorage.getItem("tableNumber") && (
+          <div className="table-info">
+            <span>Table: {localStorage.getItem("tableNumber")}</span>
+            <button
+              onClick={() => {
+                const userInput = prompt("Please enter your new table number:")
+                if (!userInput || isNaN(Number.parseInt(userInput)) || Number.parseInt(userInput) <= 0) {
+                  alert("Please enter a valid table number")
+                  return
+                }
+                localStorage.setItem("tableNumber", userInput)
+                alert(`Table number updated to ${userInput}`)
+              }}
+              className="change-table-btn"
+            >
+              Change
+            </button>
+          </div>
+        )}
         <button
           className={`call-waiter-button ${callWaiter ? "active" : ""}`}
           onClick={handleCallWaiter}
+          disabled={callWaiter}
         >
-          {callWaiter ? "Calling Waiter.." : "Call Waiter"}
+          {callWaiter ? "Waiter Called" : "Call Waiter"}
         </button>
+        {callWaiter && (
+          <div className="waiter-called-message">Your waiter has been notified and will be with you shortly.</div>
+        )}
       </div>
 
       {/* SIDES COLUMN */}
@@ -208,7 +272,8 @@ const MenuPage = () => {
         {menuItems["DRINKS"]?.filter(filterItem).map(renderMenuItem)} {/* Render menu items */}
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default MenuPage;
+export default MenuPage
+
