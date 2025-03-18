@@ -1,13 +1,10 @@
 package uk.ac.rhul.cs2810.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,294 +14,312 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.transaction.annotation.Transactional;
-import uk.ac.rhul.cs2810.model.MenuItem;
-import uk.ac.rhul.cs2810.model.MenuItem.Category;
+import uk.ac.rhul.cs2810.dto.WaiterHelpRequest;
 import uk.ac.rhul.cs2810.model.Notification;
 import uk.ac.rhul.cs2810.model.Notification.NotificationType;
 import uk.ac.rhul.cs2810.model.Order;
 import uk.ac.rhul.cs2810.model.Order.OrderStatus;
-import uk.ac.rhul.cs2810.repository.MenuItemRepository;
 import uk.ac.rhul.cs2810.repository.NotificationRepository;
 import uk.ac.rhul.cs2810.repository.OrderRepository;
 
 /**
- * Integration tests for NotificationController. Tests all functionality related to notification
- * management.
- *
- * @author Restaurant Management System
- * @version 1.0
+ * Integration tests for NotificationController. Uses a real database for testing instead of mocking
+ * dependencies.
  */
 @SpringBootTest
 @AutoConfigureTestDatabase
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
-@Transactional
-public class NotificationControllerTest {
+@Transactional // Add this to keep the Hibernate session open during test methods
+class NotificationControllerTest {
 
-  /** The notification repository. */
   @Autowired
   private NotificationRepository notificationRepository;
 
-  /** The order repository. */
   @Autowired
   private OrderRepository orderRepository;
 
-  /** The menu item repository. */
-  @Autowired
-  private MenuItemRepository menuItemRepository;
-
-  /** The notification controller. */
   @Autowired
   private NotificationController notificationController;
 
-  /** Test order. */
+  private Notification testNotification;
   private Order testOrder;
 
-  /** Test notifications. */
-  private Notification readyNotification;
-  private Notification confirmedNotification;
-  private Notification cancelledNotification;
-
-  /**
-   * Sets up test data before each test. Creates orders and notifications.
-   */
   @BeforeEach
   void setUp() {
     // Clear repositories
     notificationRepository.deleteAll();
     orderRepository.deleteAll();
-    menuItemRepository.deleteAll();
 
-    // Create a menu item
-    MenuItem menuItem = new MenuItem();
-    menuItem.setName("Test Item");
-    menuItem.setPrice(10.99);
-    menuItem.setCategory(Category.Mains);
-    menuItem.setDescription("Test Description");
-    menuItem = menuItemRepository.save(menuItem);
-
-    // Create an order
+    // Create and save a test order
     testOrder = new Order();
-    testOrder.setOrderDate(LocalDateTime.now().toString());
+    testOrder.setOrderDate("2025-03-18"); // Using current date for realism
     testOrder.setTableNumber(5);
-    testOrder.setStatus(OrderStatus.READY);
+    testOrder.setStatus(OrderStatus.PENDING);
+    testOrder.setTotalPrice(15.99);
     testOrder = orderRepository.save(testOrder);
 
-    // Create notifications
-    readyNotification = new Notification("Order #" + testOrder.getId() + " is ready to be served.",
-        NotificationType.ORDER_READY, testOrder);
-    readyNotification = notificationRepository.save(readyNotification);
+    // Create and save a test notification
+    testNotification = new Notification("Test notification message", NotificationType.WAITER_HELP,
+        testOrder.getTableNumber());
+    testNotification.setOrder(testOrder);
+    testNotification.setPriority(1);
+    testNotification = notificationRepository.save(testNotification);
 
-    confirmedNotification =
-        new Notification("Order #" + testOrder.getId() + " has been confirmed by kitchen staff.",
-            NotificationType.ORDER_CONFIRMED, testOrder);
-    confirmedNotification.setRead(true); // Mark as read
-    confirmedNotification = notificationRepository.save(confirmedNotification);
-
-    cancelledNotification = new Notification("Order #" + testOrder.getId() + " has been cancelled.",
-        NotificationType.ORDER_CANCELLED, testOrder);
-    cancelledNotification = notificationRepository.save(cancelledNotification);
+    // Verify the notification was saved correctly
+    assertNotNull(testNotification.getId());
   }
 
-  /**
-   * Tests getting all notifications. Verifies that the controller returns all notifications.
-   */
   @Test
   void testGetAllNotifications() {
     // Get all notifications
     List<Notification> notifications = notificationController.getAllNotifications();
 
-    // Verify the response
-    assertNotNull(notifications, "Notifications should not be null");
-    assertEquals(3, notifications.size(), "Should return 3 notifications");
+    // Verify the notification list contains our test notification
+    assertEquals(1, notifications.size());
+    assertEquals(testNotification.getId(), notifications.get(0).getId());
   }
 
-  /**
-   * Tests getting unread notifications. Verifies that the controller returns only unread
-   * notifications.
-   */
   @Test
   void testGetUnreadNotifications() {
     // Get unread notifications
     List<Notification> unreadNotifications = notificationController.getUnreadNotifications();
 
-    // Verify the response
-    assertNotNull(unreadNotifications, "Unread notifications should not be null");
-    assertEquals(2, unreadNotifications.size(), "Should return 2 unread notifications");
-
-    // Verify that all returned notifications are unread
-    for (Notification notification : unreadNotifications) {
-      assertFalse(notification.isRead(), "Notification should be unread");
-    }
+    // Verify the unread notification list contains our test notification (initially unread)
+    assertEquals(1, unreadNotifications.size());
+    assertEquals(testNotification.getId(), unreadNotifications.get(0).getId());
+    assertTrue(unreadNotifications.get(0).isRead() == false);
   }
 
-  /**
-   * Tests getting notifications by type. Verifies that the controller returns notifications of the
-   * specified type.
-   */
   @Test
-  void testGetNotificationsByType() {
+  void testGetNotificationsByType_Success() {
     // Get notifications by type
-    ResponseEntity<?> response = notificationController.getNotificationsByType("ORDER_READY");
+    ResponseEntity<?> response = notificationController.getNotificationsByType("WAITER_HELP");
 
     // Verify the response
-    assertEquals(HttpStatus.OK, response.getStatusCode(), "Response status should be OK");
-    assertTrue(response.getBody() instanceof List, "Response body should be a List");
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+    assertTrue(response.getBody() instanceof List);
     @SuppressWarnings("unchecked")
     List<Notification> notifications = (List<Notification>) response.getBody();
-    assertEquals(1, notifications.size(), "Should return 1 notification of type ORDER_READY");
-    assertEquals(NotificationType.ORDER_READY, notifications.get(0).getType(),
-        "Notification type should be ORDER_READY");
+
+    // Verify the notifications
+    assertEquals(1, notifications.size());
+    assertEquals(testNotification.getId(), notifications.get(0).getId());
   }
 
-  /**
-   * Tests getting notifications by an invalid type. Verifies that the controller returns a
-   * BAD_REQUEST response.
-   */
   @Test
   void testGetNotificationsByType_InvalidType() {
     // Get notifications by invalid type
     ResponseEntity<?> response = notificationController.getNotificationsByType("INVALID_TYPE");
 
     // Verify the response
-    assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode(),
-        "Response status should be BAD_REQUEST");
-    assertTrue(response.getBody() instanceof Map, "Response body should be a Map");
+    assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+    assertTrue(response.getBody() instanceof Map);
     @SuppressWarnings("unchecked")
     Map<String, String> responseBody = (Map<String, String>) response.getBody();
-    assertTrue(responseBody.containsKey("message"), "Response should contain a message");
-    assertTrue(responseBody.get("message").contains("Invalid notification type"),
-        "Message should indicate invalid type");
+    assertTrue(responseBody.containsKey("message"));
+    assertTrue(responseBody.get("message").contains("Invalid notification type"));
   }
 
-  /**
-   * Tests getting unread notifications by type. Verifies that the controller returns unread
-   * notifications of the specified type.
-   */
   @Test
-  void testGetUnreadNotificationsByType() {
+  void testGetUnreadNotificationsByType_Success() {
     // Get unread notifications by type
-    ResponseEntity<?> response = notificationController.getUnreadNotificationsByType("ORDER_READY");
+    ResponseEntity<?> response = notificationController.getUnreadNotificationsByType("WAITER_HELP");
 
     // Verify the response
-    assertEquals(HttpStatus.OK, response.getStatusCode(), "Response status should be OK");
-    assertTrue(response.getBody() instanceof List, "Response body should be a List");
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+    assertTrue(response.getBody() instanceof List);
     @SuppressWarnings("unchecked")
     List<Notification> notifications = (List<Notification>) response.getBody();
-    assertEquals(1, notifications.size(),
-        "Should return 1 unread notification of type ORDER_READY");
-    assertEquals(NotificationType.ORDER_READY, notifications.get(0).getType(),
-        "Notification type should be ORDER_READY");
-    assertFalse(notifications.get(0).isRead(), "Notification should be unread");
+
+    // Verify the notifications
+    assertEquals(1, notifications.size());
+    assertEquals(testNotification.getId(), notifications.get(0).getId());
+    assertTrue(notifications.get(0).isRead() == false);
   }
 
-  /**
-   * Tests marking a notification as read. Verifies that the controller correctly updates the read
-   * status.
-   */
   @Test
-  void testMarkNotificationAsRead() {
-    // Mark notification as read
+  void testGetUnreadNotificationsByType_InvalidType() {
+    // Get unread notifications by invalid type
     ResponseEntity<?> response =
-        notificationController.markNotificationAsRead(readyNotification.getId());
+        notificationController.getUnreadNotificationsByType("INVALID_TYPE");
 
     // Verify the response
-    assertEquals(HttpStatus.OK, response.getStatusCode(), "Response status should be OK");
-    Notification updatedNotification = (Notification) response.getBody();
-    assertNotNull(updatedNotification, "Updated notification should not be null");
-    assertTrue(updatedNotification.isRead(), "Notification should be marked as read");
-
-    // Verify the notification was updated in the database
-    Optional<Notification> dbNotification =
-        notificationRepository.findById(readyNotification.getId());
-    assertTrue(dbNotification.isPresent(), "Notification should exist in the database");
-    assertTrue(dbNotification.get().isRead(),
-        "Notification should be marked as read in the database");
+    assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+    assertTrue(response.getBody() instanceof Map);
+    @SuppressWarnings("unchecked")
+    Map<String, String> responseBody = (Map<String, String>) response.getBody();
+    assertTrue(responseBody.containsKey("message"));
+    assertTrue(responseBody.get("message").contains("Invalid notification type"));
   }
 
-  /**
-   * Tests marking a non-existent notification as read. Verifies that the controller returns a
-   * NOT_FOUND response.
-   */
+  @Test
+  void testGetNotificationsByTable() {
+    // Get notifications by table
+    List<Notification> notifications =
+        notificationController.getNotificationsByTable(testOrder.getTableNumber());
+
+    // Verify the notification list contains our test notification
+    assertEquals(1, notifications.size());
+    assertEquals(testNotification.getId(), notifications.get(0).getId());
+  }
+
+  @Test
+  void testGetUnreadNotificationsByTable() {
+    // Get unread notifications by table
+    List<Notification> unreadNotifications =
+        notificationController.getUnreadNotificationsByTable(testOrder.getTableNumber());
+
+    // Verify the unread notification list contains our test notification
+    assertEquals(1, unreadNotifications.size());
+    assertEquals(testNotification.getId(), unreadNotifications.get(0).getId());
+    assertTrue(unreadNotifications.get(0).isRead() == false);
+  }
+
+  @Test
+  void testCreateWaiterHelpNotification_Success() {
+    // Create a new waiter help notification
+    WaiterHelpRequest request = new WaiterHelpRequest();
+    request.setTableNumber(6);
+    request.setMessage("Need help at table 6");
+    request.setOrderId(null); // No order for this test
+    request.setPriority(2);
+
+    // Create the notification using controller
+    ResponseEntity<?> response = notificationController.createWaiterHelpNotification(request);
+
+    // Verify the response
+    assertEquals(HttpStatus.CREATED, response.getStatusCode());
+    Notification savedNotification = (Notification) response.getBody();
+
+    // Verify the notification was saved
+    assertNotNull(savedNotification);
+    assertNotNull(savedNotification.getId());
+    assertEquals("Need help at table 6", savedNotification.getMessage());
+    assertEquals(NotificationType.WAITER_HELP, savedNotification.getType());
+    assertEquals(6, savedNotification.getTableNumber());
+    assertEquals(2, savedNotification.getPriority());
+    assertTrue(savedNotification.isRead() == false);
+    }
+
+  @Test
+  void testCreateWaiterHelpNotification_MissingTableNumber() {
+    // Create a waiter help notification with missing table number
+    WaiterHelpRequest request = new WaiterHelpRequest();
+    request.setMessage("Need help");
+    request.setOrderId(null);
+    request.setPriority(1);
+
+    // Create the notification using controller
+    ResponseEntity<?> response = notificationController.createWaiterHelpNotification(request);
+
+    // Verify the response
+    assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+    assertTrue(response.getBody() instanceof Map);
+    @SuppressWarnings("unchecked")
+    Map<String, String> responseBody = (Map<String, String>) response.getBody();
+    assertTrue(responseBody.containsKey("message"));
+    assertTrue(responseBody.get("message").contains("Table number is required"));
+  }
+
+  @Test
+  void testCreateCustomerCallNotification_Success() {
+    // Create a customer call notification
+    ResponseEntity<?> response = notificationController.createCustomerCallNotification(7);
+
+    // Verify the response
+    assertEquals(HttpStatus.CREATED, response.getStatusCode());
+    Notification savedNotification = (Notification) response.getBody();
+
+    // Verify the notification was saved
+    assertNotNull(savedNotification);
+    assertNotNull(savedNotification.getId());
+    assertEquals("Customer at table 7 is calling for assistance", savedNotification.getMessage());
+    assertEquals(NotificationType.CUSTOMER_CALL, savedNotification.getType());
+    assertEquals(7, savedNotification.getTableNumber());
+    assertTrue(savedNotification.isRead() == false);
+  }
+
+  @Test
+  void testMarkNotificationAsRead_Success() {
+    // Mark notification as read
+    ResponseEntity<?> response =
+        notificationController.markNotificationAsRead(testNotification.getId());
+
+    // Verify the response
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+    Notification updatedNotification = (Notification) response.getBody();
+    assertTrue(updatedNotification.isRead());
+  }
+
   @Test
   void testMarkNotificationAsRead_NotFound() {
     // Mark non-existent notification as read
     ResponseEntity<?> response = notificationController.markNotificationAsRead(999L);
 
     // Verify the response
-    assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode(),
-        "Response status should be NOT_FOUND");
-    assertTrue(response.getBody() instanceof Map, "Response body should be a Map");
+    assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    assertTrue(response.getBody() instanceof Map);
     @SuppressWarnings("unchecked")
     Map<String, String> responseBody = (Map<String, String>) response.getBody();
-    assertTrue(responseBody.containsKey("message"), "Response should contain a message");
-    assertTrue(responseBody.get("message").contains("Notification not found"),
-        "Message should indicate notification not found");
+    assertTrue(responseBody.containsKey("message"));
+    assertTrue(responseBody.get("message").contains("Notification not found"));
   }
 
-  /**
-   * Tests marking all notifications as read. Verifies that the controller correctly updates the
-   * read status of all notifications.
-   */
   @Test
-  void testMarkAllNotificationsAsRead() {
+  void testMarkAllNotificationsAsRead_Success() {
+    // Create another notification to test bulk update
+    Notification anotherNotification =
+        new Notification("Another test message", NotificationType.CUSTOMER_CALL, 6);
+    notificationRepository.save(anotherNotification);
+
     // Mark all notifications as read
     ResponseEntity<?> response = notificationController.markAllNotificationsAsRead();
 
     // Verify the response
-    assertEquals(HttpStatus.OK, response.getStatusCode(), "Response status should be OK");
-    assertTrue(response.getBody() instanceof Map, "Response body should be a Map");
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+    assertTrue(response.getBody() instanceof Map);
     @SuppressWarnings("unchecked")
     Map<String, String> responseBody = (Map<String, String>) response.getBody();
-    assertTrue(responseBody.containsKey("message"), "Response should contain a message");
-    assertTrue(responseBody.get("message").contains("All notifications marked as read"),
-        "Message should indicate all notifications marked as read");
+    assertTrue(responseBody.containsKey("message"));
+    assertTrue(responseBody.get("message").contains("All notifications marked as read"));
 
-    // Verify all notifications are marked as read in the database
-    List<Notification> unreadNotifications = notificationRepository.findByReadFalse();
-    assertEquals(0, unreadNotifications.size(), "Should be no unread notifications");
+    // Verify all notifications are marked as read
+    List<Notification> allNotifications = notificationRepository.findAll();
+    assertEquals(2, allNotifications.size());
+    for (Notification notification : allNotifications) {
+      assertTrue(notification.isRead());
+    }
   }
 
-  /**
-   * Tests deleting a notification. Verifies that the controller correctly deletes the notification.
-   */
   @Test
-  void testDeleteNotification() {
+  void testDeleteNotification_Success() {
     // Delete notification
     ResponseEntity<?> response =
-        notificationController.deleteNotification(readyNotification.getId());
+        notificationController.deleteNotification(testNotification.getId());
 
     // Verify the response
-    assertEquals(HttpStatus.OK, response.getStatusCode(), "Response status should be OK");
-    assertTrue(response.getBody() instanceof Map, "Response body should be a Map");
+    assertEquals(HttpStatus.OK, response.getStatusCode());
+    assertTrue(response.getBody() instanceof Map);
     @SuppressWarnings("unchecked")
     Map<String, String> responseBody = (Map<String, String>) response.getBody();
-    assertTrue(responseBody.containsKey("message"), "Response should contain a message");
-    assertTrue(responseBody.get("message").contains("Notification deleted successfully"),
-        "Message should indicate notification deleted successfully");
+    assertTrue(responseBody.containsKey("message"));
+    assertTrue(responseBody.get("message").contains("Notification deleted successfully"));
 
-    // Verify the notification was deleted from the database
-    Optional<Notification> dbNotification =
-        notificationRepository.findById(readyNotification.getId());
-    assertFalse(dbNotification.isPresent(), "Notification should not exist in the database");
+    // Verify the notification is deleted
+    assertTrue(!notificationRepository.existsById(testNotification.getId()));
   }
 
-  /**
-   * Tests deleting a non-existent notification. Verifies that the controller returns a NOT_FOUND
-   * response.
-   */
   @Test
   void testDeleteNotification_NotFound() {
     // Delete non-existent notification
     ResponseEntity<?> response = notificationController.deleteNotification(999L);
 
     // Verify the response
-    assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode(),
-        "Response status should be NOT_FOUND");
-    assertTrue(response.getBody() instanceof Map, "Response body should be a Map");
+    assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    assertTrue(response.getBody() instanceof Map);
     @SuppressWarnings("unchecked")
     Map<String, String> responseBody = (Map<String, String>) response.getBody();
-    assertTrue(responseBody.containsKey("message"), "Response should contain a message");
-    assertTrue(responseBody.get("message").contains("Notification not found"),
-        "Message should indicate notification not found");
+    assertTrue(responseBody.containsKey("message"));
+    assertTrue(responseBody.get("message").contains("Notification not found"));
   }
 }

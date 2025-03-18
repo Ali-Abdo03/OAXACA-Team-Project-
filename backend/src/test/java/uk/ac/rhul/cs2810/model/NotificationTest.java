@@ -179,4 +179,3 @@ class NotificationTest {
     assertEquals(1, orderCancelled.getPriority(), "ORDER_CANCELLED should have priority 1");
   }
 }
-
