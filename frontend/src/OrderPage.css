@@ -231,8 +231,8 @@ padding: 5px;
 
 .callwaiter {
     position: absolute;
-    top: 70px;
-    right: 680px;
+    top: 50px;
+    right: 5px;
     display: flex;
     align-items: center;
     justify-content: center; 
