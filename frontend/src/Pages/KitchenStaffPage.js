@@ -5,10 +5,13 @@ import { useState, useEffect } from "react"
 const KitchenStaffPage = () => {
   const [pendingOrders, setPendingOrders] = useState([])
   const [confirmedOrders, setConfirmedOrders] = useState([])
+  const [readyOrders, setReadyOrders] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [notificationSent, setNotificationSent] = useState({})
   const [activeTab, setActiveTab] = useState("pending")
   const [confirmationDialog, setConfirmationDialog] = useState({ show: false, orderId: null })
+  const [notifyDialog, setNotifyDialog] = useState({ show: false, orderId: null })
   const [apiBaseUrl, setApiBaseUrl] = useState("http://localhost:8080")
 
   useEffect(() => {
@@ -22,23 +25,22 @@ const KitchenStaffPage = () => {
     setError(null)
     try {
       // Fetch pending orders
-      console.log("Fetching pending orders from:", `${apiBaseUrl}/kitchen/pending-orders`)
       const pendingResponse = await fetch(`${apiBaseUrl}/kitchen/pending-orders`)
-      if (!pendingResponse.ok) {
-        throw new Error("Failed to fetch pending orders")
-      }
+      if (!pendingResponse.ok) throw new Error("Failed to fetch pending orders")
       const pendingData = await pendingResponse.json()
       setPendingOrders(pendingData)
 
       // Fetch confirmed orders
-      console.log("Fetching confirmed orders from:", `${apiBaseUrl}/kitchen/confirmed-orders`)
       const confirmedResponse = await fetch(`${apiBaseUrl}/kitchen/confirmed-orders`)
-      if (!confirmedResponse.ok) {
-        throw new Error("Failed to fetch confirmed orders")
-      }
+      if (!confirmedResponse.ok) throw new Error("Failed to fetch confirmed orders")
       const confirmedData = await confirmedResponse.json()
-      console.log("Confirmed orders data:", confirmedData)
       setConfirmedOrders(confirmedData)
+
+      // Fetch ready orders
+      const readyResponse = await fetch(`${apiBaseUrl}/kitchen/ready-orders`)
+      if (!readyResponse.ok) throw new Error("Failed to fetch ready orders")
+      const readyData = await readyResponse.json()
+      setReadyOrders(readyData)
 
       setLoading(false)
     } catch (error) {
@@ -52,33 +54,22 @@ const KitchenStaffPage = () => {
     try {
       const response = await fetch(`${apiBaseUrl}/kitchen/item-availability`, {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          orderItemId: orderItemId,
-          available: available,
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderItemId, available }),
       })
+      if (!response.ok) throw new Error("Failed to update item availability")
 
-      if (!response.ok) {
-        throw new Error("Failed to update item availability")
-      }
-
-      // Update local state to reflect the change
       setPendingOrders(
-        pendingOrders.map((order) => {
-          if (order.id === orderId) {
-            const updatedItems = order.items.map((item) => {
-              if (item.id === orderItemId) {
-                return { ...item, availabilityConfirmed: available }
+        pendingOrders.map((order) =>
+          order.id === orderId
+            ? {
+                ...order,
+                items: order.items.map((item) =>
+                  item.id === orderItemId ? { ...item, availabilityConfirmed: available } : item
+                ),
               }
-              return item
-            })
-            return { ...order, items: updatedItems }
-          }
-          return order
-        }),
+            : order
+        )
       )
     } catch (error) {
       console.error("Error updating item availability:", error)
@@ -86,54 +77,34 @@ const KitchenStaffPage = () => {
     }
   }
 
-  const handleConfirmOrder = async (orderId) => {
-    // Show confirmation dialog
-    setConfirmationDialog({ show: true, orderId })
-  }
+  const handleConfirmOrder = (orderId) => setConfirmationDialog({ show: true, orderId })
 
   const confirmOrder = async () => {
-    const orderId = confirmationDialog.orderId
+    const { orderId } = confirmationDialog
     try {
-      // Get the current order from state
       const order = pendingOrders.find((o) => o.id === orderId)
-      if (!order) {
-        throw new Error("Order not found")
-      }
+      if (!order) throw new Error("Order not found")
 
-      // Prepare the item availabilities
       const itemAvailabilities = order.items.map((item) => ({
         orderItemId: item.id,
         available: item.availabilityConfirmed || false,
       }))
 
-      console.log("Confirming order with data:", {
-        orderId: orderId,
-        itemAvailabilities: itemAvailabilities,
-      })
-
       const response = await fetch(`${apiBaseUrl}/kitchen/confirm-order`, {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          orderId: orderId,
-          itemAvailabilities: itemAvailabilities,
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId, itemAvailabilities }),
       })
-
       if (!response.ok) {
         const errorData = await response.json()
         throw new Error(errorData.message || "Failed to confirm order")
       }
 
-      // Refresh orders after confirmation
       fetchOrders()
     } catch (error) {
       console.error("Error confirming order:", error)
       alert(`Failed to confirm order: ${error.message}`)
     } finally {
-      // Hide the confirmation dialog
       setConfirmationDialog({ show: false, orderId: null })
     }
   }
@@ -142,16 +113,10 @@ const KitchenStaffPage = () => {
     try {
       const response = await fetch(`${apiBaseUrl}/kitchen/${orderId}/prepare`, {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
       })
+      if (!response.ok) throw new Error("Failed to start preparing order")
 
-      if (!response.ok) {
-        throw new Error("Failed to start preparing order")
-      }
-
-      // Refresh orders after starting preparation
       fetchOrders()
     } catch (error) {
       console.error("Error starting preparation:", error)
@@ -159,13 +124,34 @@ const KitchenStaffPage = () => {
     }
   }
 
-  const formatDate = (dateString) => {
+  const handleNotifyWaiter = (orderId) => setNotifyDialog({ show: true, orderId })
+
+  const notifyWaiter = async () => {
+    const { orderId } = notifyDialog
     try {
-      return new Date(dateString).toLocaleString()
-    } catch (e) {
-      return dateString
+      const response = await fetch(`${apiBaseUrl}/kitchen/${orderId}/notify-ready`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      })
+      if (!response.ok) throw new Error("Failed to notify waiter")
+
+      setNotificationSent((prev) => ({ ...prev, [orderId]: true }))
+
+      const successMessage = document.createElement("div")
+      successMessage.className = "notification-success"
+      successMessage.textContent = "Waiter has been notified!"
+      document.body.appendChild(successMessage)
+      setTimeout(() => document.body.removeChild(successMessage), 3000)
+    } catch (error) {
+      console.error("Error notifying waiter:", error)
+      alert("Failed to notify waiter. Please try again.")
+    } finally {
+      setNotifyDialog({ show: false, orderId: null })
     }
   }
+
+  const formatDate = (dateString) =>
+    new Date(dateString).toLocaleString() || dateString
 
   if (loading && pendingOrders.length === 0 && confirmedOrders.length === 0) {
     return <div className="loading-container">Loading orders...</div>
@@ -199,6 +185,12 @@ const KitchenStaffPage = () => {
         >
           Confirmed Orders ({confirmedOrders.length})
         </button>
+        <button
+          className={`tab-button ${activeTab === "ready" ? "active" : ""}`}
+          onClick={() => setActiveTab("ready")}
+        >
+          Ready Orders ({readyOrders.length})
+        </button>
       </div>
 
       <button className="refresh-button" onClick={fetchOrders}>
@@ -221,9 +213,7 @@ const KitchenStaffPage = () => {
                     <span className="order-date">{formatDate(order.orderDate)}</span>
                   </div>
                   <div className="order-details">
-                    <p className="table-number">
-                      <strong>Table:</strong> {order.tableNumber || "N/A"}
-                    </p>
+                    <p><strong>Table:</strong> {order.tableNumber || "N/A"}</p>
                     <div className="order-items">
                       <h4>Items to Confirm:</h4>
                       <table className="items-table">
@@ -240,33 +230,27 @@ const KitchenStaffPage = () => {
                               <td>{item.menuItem.name}</td>
                               <td>{item.quantity}</td>
                               <td>
-                                <div className="availability-toggle">
-                                  <label className="switch">
-                                    <input
-                                      type="checkbox"
-                                      checked={item.availabilityConfirmed || false}
-                                      onChange={(e) =>
-                                        handleItemAvailabilityChange(order.id, item.id, e.target.checked)
-                                      }
-                                    />
-                                    <span className="slider round"></span>
-                                  </label>
-                                  <span className="availability-label">
-                                    {item.availabilityConfirmed ? "Yes" : "No"}
-                                  </span>
-                                </div>
+                                <label className="switch">
+                                  <input
+                                    type="checkbox"
+                                    checked={item.availabilityConfirmed || false}
+                                    onChange={(e) =>
+                                      handleItemAvailabilityChange(order.id, item.id, e.target.checked)
+                                    }
+                                  />
+                                  <span className="slider round"></span>
+                                </label>
+                                <span>{item.availabilityConfirmed ? "Yes" : "No"}</span>
                               </td>
                             </tr>
                           ))}
                         </tbody>
                       </table>
                     </div>
-                    <p className="order-total">
-                      <strong>Total:</strong> £{order.totalPrice.toFixed(2)}
-                    </p>
+                    <p><strong>Total:</strong> £{order.totalPrice.toFixed(2)}</p>
                   </div>
                   <div className="order-actions">
-                    <button className="confirm-button" onClick={() => handleConfirmOrder(order.id)}>
+                    <button onClick={() => handleConfirmOrder(order.id)}>
                       Confirm Order
                     </button>
                   </div>
@@ -293,12 +277,8 @@ const KitchenStaffPage = () => {
                     <span className="order-date">{formatDate(order.orderDate)}</span>
                   </div>
                   <div className="order-details">
-                    <p className="table-number">
-                      <strong>Table:</strong> {order.tableNumber || "N/A"}
-                    </p>
-                    <p className="confirmed-time">
-                      <strong>Confirmed:</strong> {formatDate(order.confirmedTime)}
-                    </p>
+                    <p><strong>Table:</strong> {order.tableNumber || "N/A"}</p>
+                    <p><strong>Confirmed:</strong> {formatDate(order.confirmedTime)}</p>
                     <div className="order-items">
                       <h4>Items to Prepare:</h4>
                       <table className="items-table">
@@ -318,13 +298,66 @@ const KitchenStaffPage = () => {
                         </tbody>
                       </table>
                     </div>
-                    <p className="order-total">
-                      <strong>Total:</strong> £{order.totalPrice.toFixed(2)}
-                    </p>
+                    <p><strong>Total:</strong> £{order.totalPrice.toFixed(2)}</p>
                   </div>
                   <div className="order-actions">
-                    <button className="prepare-button" onClick={() => handleStartPreparing(order.id)}>
+                    <button onClick={() => handleStartPreparing(order.id)}>
                       Start Preparing
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {activeTab === "ready" && (
+        <div className="orders-section">
+          <h2>Orders Ready for Pickup</h2>
+          {readyOrders.length === 0 ? (
+            <div className="no-orders-message">
+              <p>No orders are ready for pickup.</p>
+            </div>
+          ) : (
+            <div className="orders-grid">
+              {readyOrders.map((order) => (
+                <div key={order.id} className="order-card ready">
+                  <div className="order-header">
+                    <h3 className="order-title">Order #{order.id}</h3>
+                    <span className="order-date">{formatDate(order.orderDate)}</span>
+                  </div>
+                  <div className="order-details">
+                    <p><strong>Table:</strong> {order.tableNumber || "N/A"}</p>
+                    <p><strong>Confirmed:</strong> {formatDate(order.confirmedTime)}</p>
+                    <p><strong>Ready:</strong> {formatDate(order.readyTime)}</p>
+                    <div className="order-items">
+                      <h4>Items:</h4>
+                      <table className="items-table">
+                        <thead>
+                          <tr>
+                            <th>Item</th>
+                            <th>Qty</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {order.items.map((item) => (
+                            <tr key={item.id}>
+                              <td>{item.menuItem.name}</td>
+                              <td>{item.quantity}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <p><strong>Total:</strong> £{order.totalPrice.toFixed(2)}</p>
+                  </div>
+                  <div className="order-actions">
+                    <button
+                      onClick={() => handleNotifyWaiter(order.id)}
+                      disabled={notificationSent[order.id]}
+                    >
+                      {notificationSent[order.id] ? "Waiter Notified" : "Notify Waiter"}
                     </button>
                   </div>
                 </div>
@@ -340,12 +373,25 @@ const KitchenStaffPage = () => {
             <h3>Confirm Order</h3>
             <p>Are you sure all items are available and you want to confirm this order?</p>
             <div className="confirmation-actions">
-              <button className="cancel-action" onClick={() => setConfirmationDialog({ show: false, orderId: null })}>
+              <button onClick={() => setConfirmationDialog({ show: false, orderId: null })}>
                 Cancel
               </button>
-              <button className="confirm-action" onClick={confirmOrder}>
-                Confirm Order
+              <button onClick={confirmOrder}>Confirm Order</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {notifyDialog.show && (
+        <div className="notification-overlay">
+          <div className="notification-dialog">
+            <h3>Notify Waiter</h3>
+            <p>Are you sure you want to notify the waiter that this order is ready?</p>
+            <div className="notification-actions">
+              <button onClick={() => setNotifyDialog({ show: false, orderId: null })}>
+                Cancel
               </button>
+              <button onClick={notifyWaiter}>Notify Waiter</button>
             </div>
           </div>
         </div>
@@ -355,4 +401,3 @@ const KitchenStaffPage = () => {
 }
 
 export default KitchenStaffPage
-

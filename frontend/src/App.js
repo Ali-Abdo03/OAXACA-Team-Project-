@@ -11,6 +11,8 @@ import WaiterMenuPage from "./Pages/WaiterMenuPage";
 import OrderStatusPage from "./Pages/OrderStatusPage";
 import WaiterDashboardLayout from "./components/WaiterDashboardLayout";
 import KitchenStaffPage from "./Pages/KitchenStaffPage";
+import WaiterNotifications from "./Pages/WaiterNotifications"
+import TableNumberPage from "./Pages/TableNumberPage"
 import "./components/Navbar.css";
 import "./components/Logo.jpg"; 
 import { CartProvider } from "./CartContext";
@@ -19,10 +21,10 @@ const MainPage = () => {
   return (
     <div>
       <Homepage />
-      <OrderPage />
+      <OrderPage/>
     </div>
-  );
-};
+  )
+}
 
 
 function App() {
@@ -33,6 +35,7 @@ function App() {
       <Routes>
         <Route path="/" element={<MainPage />} />
         <Route path="/menu" element={<MenuPage/>}/>
+        <Route path="/table-number" element={<TableNumberPage />} />
         <Route path="/checkout" element={<CheckoutPage/>} />
         <Route path="/order-confirmation" element={<OrderConfirmationPage />} />
         <Route path="/orderPage" element={<OrderPage/>}/>
@@ -47,7 +50,7 @@ function App() {
                   <Route path="adjusting-menu" element={<WaiterPage />} /> {/* Redirect to WaiterPage */}
                   <Route path="availability" element={<div>Availability Placeholder</div>} />
                   <Route path="status-of-orders" element={<OrderStatusPage/>} />
-                  <Route path="notifications" element={<div>Notifications Placeholder</div>} />
+                  <Route path="notifications" element={<WaiterNotifications />} />
                 </Routes>
               </WaiterDashboardLayout>
             } />

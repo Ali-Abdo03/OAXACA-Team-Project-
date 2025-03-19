@@ -61,13 +61,9 @@ public class KitchenController {
     // Ensure all data is loaded and accessible (handle lazy loading)
     for (Order order : pendingOrders) {
       if (order.getItems() != null) {
-        // Force initialization of items collection
         order.getItems().size();
-
-        // Force initialization of menu items
         for (OrderItem item : order.getItems()) {
           if (item.getMenuItem() != null) {
-            // Access properties to ensure they're loaded
             item.getMenuItem().getName();
             item.getMenuItem().getPrice();
           }
@@ -132,19 +128,16 @@ public class KitchenController {
 
       Order order = orderOpt.get();
 
-      // Check if order is in PENDING status
       if (order.getStatus() != OrderStatus.PENDING) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message",
             "Only PENDING orders can be confirmed. Current status: " + order.getStatus()));
       }
 
-      // Update item availabilities
       if (request.getItemAvailabilities() != null) {
         for (ItemAvailabilityRequest itemRequest : request.getItemAvailabilities()) {
           Optional<OrderItem> itemOpt = orderItemRepository.findById(itemRequest.getOrderItemId());
           if (itemOpt.isPresent()) {
             OrderItem item = itemOpt.get();
-            // Verify the item belongs to this order
             if (item.getOrder().getId().equals(order.getId())) {
               item.setAvailabilityConfirmed(itemRequest.isAvailable());
               orderItemRepository.save(item);
@@ -153,12 +146,9 @@ public class KitchenController {
         }
       }
 
-      // Get all items and filter out unavailable ones
       List<OrderItem> allItems = order.getItems();
       List<OrderItem> availableItems =
           allItems.stream().filter(OrderItem::isAvailabilityConfirmed).collect(Collectors.toList());
-
-      // Remove unavailable items from the order
       List<OrderItem> unavailableItems = allItems.stream()
           .filter(item -> !item.isAvailabilityConfirmed()).collect(Collectors.toList());
 
@@ -167,14 +157,10 @@ public class KitchenController {
         orderItemRepository.delete(item);
       }
 
-      // Recalculate total price based on available items
       double newTotalPrice =
           availableItems.stream().mapToDouble(item -> item.getPrice() * item.getQuantity()).sum();
 
       order.setTotalPrice(newTotalPrice);
-
-      // Update order status to PREPARING (skip CONFIRMED if it's not in the database)
-      // This is a temporary workaround until the database schema is updated
       order.setStatus(OrderStatus.PREPARING);
       order.setConfirmedTime(LocalDateTime.now().toString());
       Order confirmedOrder = orderRepository.save(order);
@@ -197,19 +183,13 @@ public class KitchenController {
       description = "Retrieves all confirmed orders that are ready to be prepared")
   @ApiResponse(responseCode = "200", description = "Successfully retrieved confirmed orders")
   public List<Order> getConfirmedOrders() {
-    // Temporary workaround: use PREPARING status instead of CONFIRMED
     List<Order> confirmedOrders = orderRepository.findByStatus(OrderStatus.PREPARING);
 
-    // Ensure all data is loaded and accessible (handle lazy loading)
     for (Order order : confirmedOrders) {
       if (order.getItems() != null) {
-        // Force initialization of items collection
         order.getItems().size();
-
-        // Force initialization of menu items
         for (OrderItem item : order.getItems()) {
           if (item.getMenuItem() != null) {
-            // Access properties to ensure they're loaded
             item.getMenuItem().getName();
             item.getMenuItem().getPrice();
           }
@@ -244,13 +224,11 @@ public class KitchenController {
 
       Order order = orderOpt.get();
 
-      // Check if order is in PREPARING status (our temporary workaround for CONFIRMED)
       if (order.getStatus() != OrderStatus.PREPARING) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message",
             "Only CONFIRMED orders can be prepared. Current status: " + order.getStatus()));
       }
 
-      // Update order status to READY
       order.setStatus(OrderStatus.READY);
       Order updatedOrder = orderRepository.save(order);
       return ResponseEntity.ok(updatedOrder);
@@ -258,5 +236,32 @@ public class KitchenController {
       return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
           .body(Map.of("message", "Failed to update order status: " + e.getMessage()));
     }
+  }
+
+  /**
+   * Retrieves all orders that are ready for pickup.
+   *
+   * @return a list of ready orders
+   */
+  @GetMapping("/ready-orders")
+  @Operation(summary = "Get ready orders",
+      description = "Retrieves all orders that are ready for pickup")
+  @ApiResponse(responseCode = "200", description = "Successfully retrieved ready orders")
+  public List<Order> getReadyOrders() {
+    List<Order> readyOrders = orderRepository.findByStatus(OrderStatus.READY);
+
+    for (Order order : readyOrders) {
+      if (order.getItems() != null) {
+        order.getItems().size();
+        for (OrderItem item : order.getItems()) {
+          if (item.getMenuItem() != null) {
+            item.getMenuItem().getName();
+            item.getMenuItem().getPrice();
+          }
+        }
+      }
+    }
+
+    return readyOrders;
   }
 }
