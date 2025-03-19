@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;700&family=Lora:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display&family=Cinzel&family=Dancing+Script&family=Great+Vibes&display=swap');
 tbody tr:nth-child(even) {
   background-color: #f3f3f3;
 }
@@ -558,9 +558,8 @@ tbody tr:nth-child(even) {
 }
 /* Waiter Page Container */
 .waiter-page {
-  background-color: #f5f0e1; /* Light beige background, like parchment or linen */
-  background-image: linear-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px),
-                    linear-gradient(90deg, rgba(0, 0, 0, 0.05) 1px, transparent 1px); /* Subtle grid texture */
+  background-color: #ffffff; /* Light beige background, like parchment or linen */
+ 
   background-size: 20px 20px; /* Texture size */
   min-height: 100vh;
   display: flex;
@@ -584,13 +583,20 @@ tbody tr:nth-child(even) {
   margin-bottom: 30px;
 }
 
+
 .title {
   font-size: 2.5rem;
-  color: #8b0000; /* Deep red for a restaurant feel */
+  font-family: 'Cinzel', serif; /* Classy font for title */
+  color: #b60000; /* Deep red for a restaurant feel */
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1px;
+  text-align: center; /* Centers the title */
+    width: 100%; /* Makes sure it takes up the full width */
+    position: sticky; /* makes it stick to the top */
+    background-color: white; /* optional background, to prevent content behind */
 }
+
 
 .logout-button {
   background-color: #ff4444; /* Red color for logout */
@@ -600,7 +606,7 @@ tbody tr:nth-child(even) {
   cursor: pointer;
   color: white;
   font-size: 1rem;
-  font-family: 'Roboto', sans-serif; /* Modern sans-serif for buttons */
+  font-family: 'Cinzel',Serif;/* Modern sans-serif for buttons */
   font-weight: 500;
   transition: background-color 0.3s ease;
 }
@@ -624,8 +630,8 @@ tbody tr:nth-child(even) {
   padding: 25px;
   border-radius: 10px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-  margin-bottom: 40px;
-  max-width: 500px;
+  margin-bottom: 400px;
+  max-width: 900px;
   margin-left: auto;
   margin-right: auto;
 }
@@ -773,7 +779,7 @@ tbody tr:nth-child(even) {
   top: 100px;
   left: 20px;
   z-index: 1000;
-  background: linear-gradient(135deg, #5C4033, #3F2A1D); /* Brown gradient */
+  background: linear-gradient(135deg, #665f5f, #9aa397); /* Brown gradient */
   color: white;
   border: none;
   padding: 12px 18px;
@@ -788,7 +794,7 @@ tbody tr:nth-child(even) {
 }
 
 .sidebar-toggle:hover {
-  background: linear-gradient(135deg, #3F2A1D, #7A5A3D); /* Lighter brown gradient on hover */
+  background: linear-gradient(135deg, #ff0000, #dbc602); /* Lighter brown gradient on hover */
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(60, 42, 29, 0.4);
 }
@@ -816,8 +822,8 @@ tbody tr:nth-child(even) {
 /* Sidebar */
 .sidebar {
   width: 280px;
-  background: linear-gradient(180deg, #5C4033, #3F2A1D); /* Brown gradient */
-  color: white;
+  background: linear-gradient(180deg, #6d6d6d, #8a2000); /* Brown gradient */
+  color: rgb(255, 255, 255);
   padding: 30px 20px;
   position: fixed;
   top: 0;
@@ -839,10 +845,10 @@ tbody tr:nth-child(even) {
 /* Sidebar Title */
 .sidebar-title {
   font-size: 2rem;
-  font-weight: 700;
+  font-weight: 10;
   text-align: center;
   margin-bottom: 30px;
-  font-family: 'Cormorant Garamond', serif; /* Classy font for title */
+  font-family: 'Cinzel',serif; /* Classy font for title */
   color: #fffaf0; /* Creamy white */
   text-transform: uppercase;
   letter-spacing: 2px;
@@ -864,7 +870,7 @@ tbody tr:nth-child(even) {
   padding: 15px 20px;
   color: #fffaf0;
   text-decoration: none;
-  font-family: 'Lora', serif; /* Classy font for links */
+  font-family: 'Cinzel', serif; /* Classy font for links */
   font-size: 1.1rem;
   font-weight: 400;
   transition: all 0.3s ease;
@@ -874,7 +880,7 @@ tbody tr:nth-child(even) {
 
 .sidebar-link:hover,
 .sidebar-link.active {
-  background: linear-gradient(90deg, #ff8c42, #ffb07a); /* Softer orange gradient */
+  background: linear-gradient(90deg, #e49503, #ee4512); /* Softer orange gradient */
   color: #fff;
   transform: translateX(5px);
   box-shadow: 0 2px 10px rgba(255, 98, 0, 0.3);
