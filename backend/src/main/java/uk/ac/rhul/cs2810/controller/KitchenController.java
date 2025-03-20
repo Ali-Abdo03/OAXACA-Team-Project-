@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -268,7 +269,7 @@ public ResponseEntity<?> notifyWaiter(@Parameter(description = "Order ID") @Path
           .body(Map.of("message", "Failed to notify waiter: " + e.getMessage()));
     }
   }
-  
+
   /**
    * Retrieves all orders that are ready for pickup.
    *
