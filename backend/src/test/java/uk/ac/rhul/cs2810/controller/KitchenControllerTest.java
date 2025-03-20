@@ -503,4 +503,74 @@ public class KitchenControllerTest {
     assertEquals(0.0, confirmedOrder.getTotalPrice(),
         "Total price should be 0 when no items are confirmed as available");
   }
+  /**
+   * Tests notifying a waiter about a ready order.
+   * Verifies that the controller returns a success response for a valid READY order.
+   */
+  @Test
+  void testNotifyWaiter_Success() {
+    // First, create and save a READY order
+    Order readyOrder = new Order();
+    readyOrder.setOrderDate(LocalDateTime.now().toString());
+    readyOrder.setTableNumber(10);
+    readyOrder.setStatus(OrderStatus.READY);
+    readyOrder = orderRepository.save(readyOrder);
+    
+    // Call the notifyWaiter method
+    ResponseEntity<?> response = kitchenController.notifyWaiter(readyOrder.getId());
+    
+    // Verify the response
+    assertEquals(HttpStatus.OK, response.getStatusCode(), "Response status should be OK");
+    assertTrue(response.getBody() instanceof Map, "Response body should be a Map");
+    @SuppressWarnings("unchecked")
+    Map<String, String> responseBody = (Map<String, String>) response.getBody();
+    assertTrue(responseBody.containsKey("message"), "Response should contain a message");
+    assertTrue(responseBody.get("message").contains("Waiter notified successfully"), 
+        "Message should indicate successful notification");
+  }
+  
+  /**
+   * Tests notifying a waiter about a non-existent order.
+   * Verifies that the controller returns a NOT_FOUND response.
+   */
+  @Test
+  void testNotifyWaiter_OrderNotFound() {
+    // Call the notifyWaiter method with a non-existent order ID
+    ResponseEntity<?> response = kitchenController.notifyWaiter(999L);
+    
+    // Verify the response
+    assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode(), "Response status should be NOT_FOUND");
+    assertTrue(response.getBody() instanceof Map, "Response body should be a Map");
+    @SuppressWarnings("unchecked")
+    Map<String, String> responseBody = (Map<String, String>) response.getBody();
+    assertTrue(responseBody.containsKey("message"), "Response should contain a message");
+    assertTrue(responseBody.get("message").contains("Order not found"), 
+        "Message should indicate order not found");
+  }
+  
+  /**
+   * Tests notifying a waiter about an order that is not in READY status.
+   * Verifies that the controller returns a BAD_REQUEST response.
+   */
+  @Test
+  void testNotifyWaiter_InvalidStatus() {
+    // Create and save a PENDING order (not READY)
+    Order pendingOrder = new Order();
+    pendingOrder.setOrderDate(LocalDateTime.now().toString());
+    pendingOrder.setTableNumber(11);
+    pendingOrder.setStatus(OrderStatus.PENDING);
+    pendingOrder = orderRepository.save(pendingOrder);
+    
+    // Call the notifyWaiter method
+    ResponseEntity<?> response = kitchenController.notifyWaiter(pendingOrder.getId());
+    
+    // Verify the response
+    assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode(), "Response status should be BAD_REQUEST");
+    assertTrue(response.getBody() instanceof Map, "Response body should be a Map");
+    @SuppressWarnings("unchecked")
+    Map<String, String> responseBody = (Map<String, String>) response.getBody();
+    assertTrue(responseBody.containsKey("message"), "Response should contain a message");
+    assertTrue(responseBody.get("message").contains("Only READY orders can be notified"), 
+        "Message should indicate invalid status");
+  }
 }
