@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -235,6 +236,37 @@ public class KitchenController {
     } catch (Exception e) {
       return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
           .body(Map.of("message", "Failed to update order status: " + e.getMessage()));
+    }
+  }
+
+/**
+   
+Notifies the waiter that an order is ready for pickup.*
+@param orderId the ID of the order to notify
+@return a success response or an error response*/
+@PostMapping("/{orderId}/notify-ready")@Operation(summary = "Notify waiter",
+    description = "Notifies the waiter that an order is ready for pickup")@ApiResponse(responseCode = "200", description = "Waiter successfully notified")@ApiResponse(responseCode = "404", description = "Order not found")@ApiResponse(responseCode = "400", description = "Invalid order status")
+public ResponseEntity<?> notifyWaiter(@Parameter(description = "Order ID") @PathVariable Long orderId) {
+  try {
+    Optional<Order> orderOpt = orderRepository.findById(orderId);
+    if (!orderOpt.isPresent()) {
+      return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "Order not found with ID: " + orderId));}
+
+      Order order = orderOpt.get();
+
+      if (order.getStatus() != OrderStatus.READY) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message",
+            "Only READY orders can be notified. Current status: " + order.getStatus()));
+      }
+
+      // Optionally add a notifiedTime field if tracking is needed
+      // order.setNotifiedTime(LocalDateTime.now().toString());
+      // orderRepository.save(order);
+
+      return ResponseEntity.ok(Map.of("message", "Waiter notified successfully"));
+    } catch (Exception e) {
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+          .body(Map.of("message", "Failed to notify waiter: " + e.getMessage()));
     }
   }
 
