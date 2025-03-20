@@ -3,6 +3,7 @@
 import { useState, useEffect, useContext } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
 import { CartContext } from "../CartContext"
+import TableNumberPopUp from "../components/TableNumberPopUp" 
 
 const MenuPage = () => {
   const [menuItems, setMenuItems] = useState({})
@@ -13,6 +14,7 @@ const MenuPage = () => {
   const [filter, setFilter] = useState("none") // Default filter is "none"
   const [hoveredItem, setHoveredItem] = useState(null)
   const [category, setCategory] = useState("All") // Added missing category state
+  const [showTableNumberPopup, setShowTableNumberPopup] = useState(false)
 
   const location = useLocation()
   const navigate = useNavigate()
@@ -72,6 +74,12 @@ const MenuPage = () => {
     setTimeout(() => setShowAlert(false), 2000)
   }
 
+  const handleTableNumberSave = (tableNumber) => {
+    localStorage.setItem("tableNumber", tableNumber)
+    alert(`Table number updated to ${tableNumber}`)
+    setShowTableNumberPopup(false)  // Close popup after saving
+  }
+
   const getImagePath = (itemName) => {
     const formattedName = itemName.toLowerCase().replace(/\s+/g, "-")
     return `${formattedName}.png`
@@ -88,15 +96,9 @@ const MenuPage = () => {
     let tableNumber = localStorage.getItem("tableNumber")
 
     if (!tableNumber) {
-      const userInput = prompt("Please enter your table number:")
-      if (!userInput || isNaN(Number.parseInt(userInput)) || Number.parseInt(userInput) <= 0) {
-        alert("Please enter a valid table number")
-        return
-      }
-      tableNumber = userInput
-      localStorage.setItem("tableNumber", tableNumber)
+      setShowTableNumberPopup(true)  // Open the popup if table number is not set
+      return
     }
-
     setCallWaiter(true)
 
     try {
@@ -220,6 +222,14 @@ const MenuPage = () => {
         </select>
       </div>
 
+      {showTableNumberPopup && (
+        <TableNumberPopUp
+          isOpen={showTableNumberPopup}
+          onClose={() => setShowTableNumberPopup(false)}
+          onSave={handleTableNumberSave}
+        />
+      )}
+
       {showAlert && <div className="item-added-alert">Item added to cart!</div>}
 
       <div className="callwaiter">
@@ -227,15 +237,7 @@ const MenuPage = () => {
           <div className="table-info">
             <span>Table: {localStorage.getItem("tableNumber")}</span>
             <button
-              onClick={() => {
-                const userInput = prompt("Please enter your new table number:")
-                if (!userInput || isNaN(Number.parseInt(userInput)) || Number.parseInt(userInput) <= 0) {
-                  alert("Please enter a valid table number")
-                  return
-                }
-                localStorage.setItem("tableNumber", userInput)
-                alert(`Table number updated to ${userInput}`)
-              }}
+              onClick={() => setShowTableNumberPopup(true)}
               className="change-table-btn"
             >
               Change
