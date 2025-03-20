@@ -9,6 +9,7 @@ export default function WaiterPage() {
   const [filter, setFilter] = useState("");
   const [status, setStatus] = useState("");
   const [menuItems, setMenuItems] = useState([]);
+  const [isModalOpen, setIsModalOpen] = useState(false); // State to toggle modal
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -48,8 +49,7 @@ export default function WaiterPage() {
       });
 
       if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`Failed to add menu item: ${errorText}`);
+        throw new Error(`Failed to add menu item`);
       }
 
       setStatus("Menu item added successfully!");
@@ -59,10 +59,9 @@ export default function WaiterPage() {
       setCategory("Mains");
       setFilter("");
       fetchMenuItems();
+      setIsModalOpen(false); // Close modal after submission
     } catch (error) {
       console.error(error);
-      console.log(`${name} - ${description} - ${price} - ${category} - ${filter}`);
-
       setStatus("Error adding menu item. Check console for details.");
     }
   };
@@ -84,91 +83,101 @@ export default function WaiterPage() {
   };
 
   const handleLogout = () => {
-    navigate('/');
+    navigate("/");
   };
 
   return (
     <div className="waiter-page">
       <div className="waiter-container">
         <div className="header">
-          <h1 className="title">Add a New Menu Item</h1>
-          <button
-            className="logout-button"
-            onClick={handleLogout}
-          >
+          <h1 className="title">Current Menu Items</h1>
+          <button className="logout-button" onClick={handleLogout}>
             Logout
           </button>
         </div>
 
-        {status && <p className="status-message">{status}</p>}
+        <button className="open-modal-button" onClick={() => setIsModalOpen(true)}>
+          + Add Menu Item
+        </button>
 
-        <form onSubmit={handleSubmit} className="menu-form">
-          <div className="form-group">
-            <label className="form-label">Name</label>
-            <input
-              className="form-input"
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
+        {/* Modal Panel for Adding Menu Item */}
+        {isModalOpen && (
+          <div className="modal-overlay">
+            <div className="modal-content">
+              <button className="close-modal" onClick={() => setIsModalOpen(false)}>✖</button>
+              <h2 className="modal-title">Add a New Menu Item</h2>
+              {status && <p className="status-message">{status}</p>}
+
+              <form onSubmit={handleSubmit} className="model-form">
+                <div className="form-group">
+                  <label className="form-label">Name</label>
+                  <input
+                    className="form-input"
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Description</label>
+                  <textarea
+                    className="form-textarea"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Price</label>
+                  <input
+                    className="form-input"
+                    type="number"
+                    step="0.01"
+                    value={price}
+                    onChange={(e) => setPrice(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Category</label>
+                  <select
+                    className="form-select"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    required
+                  >
+                    <option value="Sides">Sides</option>
+                    <option value="Mains">Mains</option>
+                    <option value="Drinks">Drinks</option>
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Filter</label>
+                  <select
+                    className="form-select"
+                    value={filter}
+                    onChange={(e) => setFilter(e.target.value)}
+                  >
+                    <option value="">None</option>
+                    <option value="Vegetarian">Vegetarian</option>
+                    <option value="Gluten-Free">Gluten-Free</option>
+                  </select>
+                </div>
+
+                <button className="submit-button" type="submit">
+                  Add Menu Item
+                </button>
+              </form>
+            </div>
           </div>
+        )}
 
-          <div className="form-group">
-            <label className="form-label">Description</label>
-            <textarea
-              className="form-textarea"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label className="form-label">Price</label>
-            <input
-              className="form-input"
-              type="number"
-              step="0.01"
-              value={price}
-              onChange={(e) => setPrice(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label className="form-label">Category</label>
-            <select
-              className="form-select"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              required
-            >
-              <option value="Sides">Sides</option>
-              <option value="Mains">Mains</option>
-              <option value="Drinks">Drinks</option>
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label className="form-label">Filter</label>
-            <select
-              className="form-select"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-            >
-              <option value="">None</option>
-              <option value="Vegetarian">Vegetarian</option>
-              <option value="Gluten-Free">Gluten-Free</option>
-            </select>
-          </div>
-
-          <button className="submit-button" type="submit">
-            Add Menu Item
-          </button>
-        </form>
-
-        <h2 className="subtitle">Current Menu Items</h2>
+        {/* Menu Table */}
         <div className="menu-table-container">
           <table className="menu-table">
             <thead>
@@ -195,10 +204,7 @@ export default function WaiterPage() {
                     <td className="table-td">£{item.price.toFixed(2)}</td>
                     <td className="table-td">{item.filter || "None"}</td>
                     <td className="table-td">
-                      <button
-                        className="delete-button"
-                        onClick={() => handleDelete(item.id)}
-                      >
+                      <button className="delete-button" onClick={() => handleDelete(item.id)}>
                         Delete
                       </button>
                     </td>
