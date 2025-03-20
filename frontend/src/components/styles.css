@@ -1,4 +1,115 @@
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display&family=Cinzel&family=Dancing+Script&family=Great+Vibes&display=swap');
+
+/* MODAL OVERLAY (Darkened Background) */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6); /* Darker overlay */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+/* MODAL CONTAINER */
+.modal-content {
+  background: white;
+  padding: 30px;
+  border-radius: 10px;
+  width: 500px; /* Slightly wider */
+  max-width: 90%;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  position: relative;
+  animation: fadeIn 0.2s ease-in-out;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* FADE-IN ANIMATION */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* REMOVE UNNECESSARY BACKGROUND FROM FORM */
+.menu-form {
+  background: none !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 100%;
+}
+
+/* FORM FIELDS */
+.form-input,
+.form-textarea,
+.form-select {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #ccc;
+  border-radius: 5px;
+  font-size: 1rem;
+  background-color: white;
+  box-sizing: border-box;
+}
+
+/* DESCRIPTION TEXTAREA - LIMIT HEIGHT */
+.form-textarea {
+  height: 100px; /* Good default height */
+  resize: vertical;
+}
+
+/* CLOSE BUTTON */
+.close-modal {
+  position: absolute;
+  top: 12px;
+  right: 15px;
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  color: #b60000;
+}
+
+/* MODAL TITLE */
+.modal-title {
+  font-size: 1.6rem;
+  font-weight: bold;
+  text-align: center;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+/* SUBMIT BUTTON */
+.submit-button {
+  background-color: #b60000;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.submit-button:hover {
+  background-color: #8d0000;
+}
+
+
+
 tbody tr:nth-child(even) {
   background-color: #f3f3f3;
 }
