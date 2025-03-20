@@ -14,10 +14,45 @@ const KitchenStaffPage = () => {
   const [notifyDialog, setNotifyDialog] = useState({ show: false, orderId: null })
   const [apiBaseUrl, setApiBaseUrl] = useState("http://localhost:8080")
 
+  const [tick, setTick] = useState(0)
+
+  function formatDuration(startTime) {
+    if (!startTime) return "N/A"
+    const now = Date.now()
+    const start = new Date(startTime).getTime()
+    const diffMs = now - start
+    if (diffMs < 0) return "N/A"
+
+    const seconds = Math.floor(diffMs / 1000) % 60
+    const minutes = Math.floor(diffMs / (1000 * 60)) % 60
+    const hours = Math.floor(diffMs / (1000 * 60 * 60))
+
+    if (hours > 0) {
+      return `${hours}h ${minutes}m ${seconds}s`
+    } else if (minutes > 0) {
+      return `${minutes}m ${seconds}s`
+    } else {
+      return `${seconds}s`
+    }
+  }
+
+  // Existing useEffect for fetching orders, plus a new interval to update time displays
   useEffect(() => {
+    // Fetch orders immediately
     fetchOrders()
-    const interval = setInterval(fetchOrders, 30000) // Refresh every 30 seconds
-    return () => clearInterval(interval) // Cleanup on unmount
+
+    // Refresh orders every second
+    const fetchInterval = setInterval(fetchOrders, 1000)
+
+    // Re-render every 10 seconds
+    const renderInterval = setInterval(() => {
+      setTick((prev) => prev + 1)
+    }, 10000)
+
+    return () => {
+      clearInterval(fetchInterval)
+      clearInterval(renderInterval)
+    }
   }, [])
 
   const fetchOrders = async () => {
@@ -214,6 +249,10 @@ const KitchenStaffPage = () => {
                   </div>
                   <div className="order-details">
                     <p><strong>Table:</strong> {order.tableNumber || "N/A"}</p>
+
+                    {/* ADDED: show how long since order was placed */}
+                    <p><strong>Time since ordered:</strong> {formatDuration(order.orderDate)}</p>
+
                     <div className="order-items">
                       <h4>Items to Confirm:</h4>
                       <table className="items-table">
@@ -279,6 +318,10 @@ const KitchenStaffPage = () => {
                   <div className="order-details">
                     <p><strong>Table:</strong> {order.tableNumber || "N/A"}</p>
                     <p><strong>Confirmed:</strong> {formatDate(order.confirmedTime)}</p>
+
+                    {/* ADDED: show how long since order was confirmed */}
+                    <p><strong>Time Since Confirmed:</strong> {formatDuration(order.confirmedTime)}</p>
+
                     <div className="order-items">
                       <h4>Items to Prepare:</h4>
                       <table className="items-table">
@@ -331,6 +374,10 @@ const KitchenStaffPage = () => {
                     <p><strong>Table:</strong> {order.tableNumber || "N/A"}</p>
                     <p><strong>Confirmed:</strong> {formatDate(order.confirmedTime)}</p>
                     <p><strong>Ready:</strong> {formatDate(order.readyTime)}</p>
+
+                    {/* ADDED: show how long since order was ready */}
+                    <p><strong>Time Since Ready:</strong> {formatDuration(order.readyTime)}</p>
+
                     <div className="order-items">
                       <h4>Items:</h4>
                       <table className="items-table">
