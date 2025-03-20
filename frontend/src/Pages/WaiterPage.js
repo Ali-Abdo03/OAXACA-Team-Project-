@@ -97,7 +97,7 @@ export default function WaiterPage() {
         </div>
 
         <button className="open-modal-button" onClick={() => setIsModalOpen(true)}>
-          + Add Menu Item
+          +
         </button>
 
         {/* Modal Panel for Adding Menu Item */}
