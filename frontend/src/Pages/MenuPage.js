@@ -232,29 +232,36 @@ const MenuPage = () => {
 
       {showAlert && <div className="item-added-alert">Item added to cart!</div>}
 
-      <div className="callwaiter">
-        {localStorage.getItem("tableNumber") && (
-          <div className="table-info">
-            <span>Table: {localStorage.getItem("tableNumber")}</span>
-            <button
-              onClick={() => setShowTableNumberPopup(true)}
-              className="change-table-btn"
-            >
-              Change
-            </button>
-          </div>
-        )}
-        <button
-          className={`call-waiter-button ${callWaiter ? "active" : ""}`}
-          onClick={handleCallWaiter}
-          disabled={callWaiter}
-        >
-          {callWaiter ? "Waiter Called" : "Call Waiter"}
-        </button>
-        {callWaiter && (
-          <div className="waiter-called-message">Your waiter has been notified and will be with you shortly.</div>
-        )}
-      </div>
+    
+    <div className="table-change-wrapper">
+      {localStorage.getItem("tableNumber") && (
+        <div className="table-info">
+          <span className="table-label">Table: {localStorage.getItem("tableNumber")}</span>
+          <button
+            onClick={() => setShowTableNumberPopup(true)}
+            className="change-table-btn"
+          >
+            Change
+          </button>
+        </div>
+      )}
+    </div>
+
+    <div className="callwaiter">
+      <button
+        className={`call-waiter-button ${callWaiter ? "active" : ""}`}
+        onClick={handleCallWaiter}
+        disabled={callWaiter}
+      >
+        {callWaiter ? "Waiter Called" : "Call Waiter"}
+      </button>
+      {callWaiter && (
+        <div className="waiter-called-message">
+          Your waiter has been notified and will be with you shortly.
+        </div>
+      )}
+    </div>
+
 
       {/* SIDES COLUMN */}
       <div className="menu-column">
