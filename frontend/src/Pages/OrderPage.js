@@ -1,18 +1,24 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import '.././OrderPage.css';
-import LoginPopup from '../components/LoginPopup';
+"use client"
+
+import { useState } from "react"
+import { useNavigate } from "react-router-dom"
+import ".././OrderPage.css"
+import LoginPopup from "../components/LoginPopup"
 
 const OrderPage = () => {
-  const [showPopup, setShowPopup] = useState(false);
-  const navigate = useNavigate();
+  const [showWaiterPopup, setShowWaiterPopup] = useState(false)
+  const [showKitchenPopup, setShowKitchenPopup] = useState(false)
+  const navigate = useNavigate()
 
-  const handleLoginSuccess = (userData) => {
-    setShowPopup(false);
-    navigate('/waiter/menu');
-  };
+  const handleWaiterLoginSuccess = (userData) => {
+    setShowWaiterPopup(false)
+    navigate("/waiter/menu")
+  }
 
-  
+  const handleKitchenLoginSuccess = (userData) => {
+    setShowKitchenPopup(false)
+    navigate("/kitchen-staff")
+  }
 
   return (
     <div className="container">
@@ -21,9 +27,8 @@ const OrderPage = () => {
           <div className="content">
             <h2>Customer</h2>
             <p>
-              Welcome to our restaurant! You can browse our menu and place your
-              order directly from here. Our selection features delicious meals that
-              are sure to satisfy your cravings.
+              Welcome to our restaurant! You can browse our menu and place your order directly from here. Our selection
+              features delicious meals that are sure to satisfy your cravings.
             </p>
             <a href="/menu" className="button">
               Go to Menu
@@ -35,13 +40,12 @@ const OrderPage = () => {
           <div className="content">
             <h2>Waiter</h2>
             <p>
-              As a waiter, you have access to the order dashboard where you can
-              manage customer orders, check table statuses, and keep everything
-              running smoothly.
+              As a waiter, you have access to the order dashboard where you can manage customer orders, check table
+              statuses, and keep everything running smoothly.
             </p>
             <button
               className="button"
-              onClick={() => setShowPopup(true)} // Show popup on click
+              onClick={() => setShowWaiterPopup(true)} // Show waiter popup on click
             >
               Waiter Dashboard
             </button>
@@ -49,14 +53,19 @@ const OrderPage = () => {
         </div>
 
         <div className="side kitchen">
-            <div className="content">
-                <h2>Kitchen Staff</h2>
-                <p>
-                    As a kitchen staff member, you have access to the order dashboard where you can
-                    manage customer orders, notify waiters when an order is ready and track how long it takes.
-                </p>
-                <a href="/kitchen-staff/" className="button">View Orders</a>
-            </div>
+          <div className="content">
+            <h2>Kitchen Staff</h2>
+            <p>
+              As a kitchen staff member, you have access to the order dashboard where you can manage customer orders,
+              notify waiters when an order is ready and track how long it takes.
+            </p>
+            <button
+              className="button"
+              onClick={() => setShowKitchenPopup(true)} // Show kitchen popup on click
+            >
+              Kitchen Staff
+            </button>
+          </div>
         </div>
       </div>
 
@@ -66,14 +75,25 @@ const OrderPage = () => {
         </p>
       </div>
 
-      {showPopup && (
+      {showWaiterPopup && (
         <LoginPopup
-          onClose={() => setShowPopup(false)}
-          onLogin={handleLoginSuccess}
+          title="Waiter Login"
+          role="waiter"
+          onClose={() => setShowWaiterPopup(false)}
+          onLogin={handleWaiterLoginSuccess}
+        />
+      )}
+
+      {showKitchenPopup && (
+        <LoginPopup
+          title="Kitchen Staff Login"
+          role="kitchen"
+          onClose={() => setShowKitchenPopup(false)}
+          onLogin={handleKitchenLoginSuccess}
         />
       )}
     </div>
-  );
-};
+  )
+}
 
-export default OrderPage;
+export default OrderPage

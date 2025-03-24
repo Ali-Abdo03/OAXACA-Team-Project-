@@ -45,9 +45,14 @@ public class UserController {
       UserRegistration user = userOpt.get();
 
       if (user.getPassword().equals(password)) {
-        // Check if the user is a waiter.
-        if (user.getUsertype() == UserRegistration.UserType.WAITER) {
-          // Create success response with user details (excluding password).
+        // Check if the user is a waiter or kitchen staff based on the requested role
+        String requestedRole = loginRequest.getRequestedRole();
+
+        if ((requestedRole.equals("waiter")
+            && user.getUsertype() == UserRegistration.UserType.WAITER)
+            || (requestedRole.equals("kitchen")
+                && user.getUsertype() == UserRegistration.UserType.KITCHEN_STAFF)) {
+          // Create success response with user details (excluding password)
           Map<String, Object> response = new HashMap<>();
           response.put("id", user.getId());
           response.put("userName", user.getUserName());
@@ -56,9 +61,9 @@ public class UserController {
 
           return ResponseEntity.ok(response);
         } else {
-          // User exists but is not a waiter.
+          // User exists but is not authorized for the requested role
           return ResponseEntity.status(HttpStatus.FORBIDDEN)
-              .body("Access denied: User is not authorized as a waiter");
+              .body("Access denied: User is not authorized as " + requestedRole);
         }
       }
     }
@@ -79,6 +84,24 @@ public class UserController {
     Optional<UserRegistration> userOpt = userRepository.findByUserName(userName.toLowerCase());
 
     if (userOpt.isPresent() && userOpt.get().getUsertype() == UserRegistration.UserType.WAITER) {
+      return ResponseEntity.ok(true);
+    }
+
+    return ResponseEntity.ok(false);
+  }
+
+  /**
+   * Endpoint to verify if a user exists and has kitchen staff privileges.
+   *
+   * @param userName the username to check.
+   * @return ResponseEntity with verification result.
+   */
+  @GetMapping("/verify-kitchen/{userName}")
+  public ResponseEntity<?> verifyKitchenExists(@PathVariable String userName) {
+    Optional<UserRegistration> userOpt = userRepository.findByUserName(userName.toLowerCase());
+
+    if (userOpt.isPresent()
+        && userOpt.get().getUsertype() == UserRegistration.UserType.KITCHEN_STAFF) {
       return ResponseEntity.ok(true);
     }
 
