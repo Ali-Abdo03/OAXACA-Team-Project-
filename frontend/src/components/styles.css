@@ -130,9 +130,9 @@ tbody tr:nth-child(even) {
 }
 
 .filter {
-  position: fixed;
-  top: 120px;
-  left: 1.25rem;
+  position: absolute;
+  top: 114px;
+  left: 2.5rem;
 
   display: inline-flex;
   align-items: stretch;
@@ -147,12 +147,12 @@ tbody tr:nth-child(even) {
 .filter-label {
   display: flex;
   align-items: center;
-  background-color: #f56565;
+  background-color: #a00808;
   color: #fff;
   font-weight: bold;
   padding: 0.5rem 0.75rem;
 
-  border: 2px solid #c9302c;
+  border: 2px solid #a00808;
   border-right: none;
   border-radius: 0.5rem 0 0 0.5rem;
 }
@@ -165,11 +165,9 @@ tbody tr:nth-child(even) {
   font-weight: normal;
   font-size: 1rem;
   padding: 0.5rem 0.75rem;
-
   border: 2px solid #4a4a4a;
   border-left: none;
   border-radius: 0 0.5rem 0.5rem 0;
-
   cursor: pointer;
   outline: none;
   margin-left: 0;
