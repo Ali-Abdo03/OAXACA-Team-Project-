@@ -33,8 +33,8 @@ class MenuControllerTest {
 
   @Test
   void testGetAllMenuItems() throws Exception {
-    MenuItem item1 = new MenuItem("Tacos al Pastor", Category.Mains, 8.5, "Traditional Mexican tacos with marinated pork");
-    MenuItem item2 = new MenuItem("Quesadilla", Category.Mains, 6.0, "Cheesy grilled tortilla with fillings");
+    MenuItem item1 = new MenuItem("Tacos al Pastor", Category.Mains, 8.5, "Traditional Mexican tacos with marinated pork", 50);
+    MenuItem item2 = new MenuItem("Quesadilla", Category.Mains, 6.0, "Cheesy grilled tortilla with fillings", 50);
     menuItemRepository.saveAll(Arrays.asList(item1, item2));
 
     mockMvc.perform(get("/menu"))
@@ -53,13 +53,14 @@ class MenuControllerTest {
 
   @Test
   void testGetMenuItemById() throws Exception {
-    MenuItem item = new MenuItem("Burrito de Carne Asada", Category.Mains, 10.0, "Large flour tortilla filled with grilled steak");
+    MenuItem item = new MenuItem("Burrito de Carne Asada", Category.Mains, 10.0, "Large flour tortilla filled with grilled steak", 50);
     item = menuItemRepository.save(item);
 
     mockMvc.perform(get("/menu/" + item.getId()))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.name").value("Burrito de Carne Asada"))
-            .andExpect(jsonPath("$.category").value("Mains"));
+            .andExpect(jsonPath("$.category").value("Mains"))
+            .andExpect(jsonPath("$.quantity").value("50"));
   }
 
   @Test
@@ -89,7 +90,7 @@ class MenuControllerTest {
 
   @Test
   void testDeleteMenuItem() throws Exception {
-    MenuItem item = new MenuItem("Churros", Category.Sides, 5.0, "Mexican fried dough pastries with cinnamon sugar");
+    MenuItem item = new MenuItem("Churros", Category.Sides, 5.0, "Mexican fried dough pastries with cinnamon sugar",50);
     item = menuItemRepository.save(item);
 
     mockMvc.perform(delete("/menu/" + item.getId()))
