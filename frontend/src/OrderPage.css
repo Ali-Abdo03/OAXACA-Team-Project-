@@ -250,7 +250,7 @@ padding: 5px;
     cursor: pointer;
     transition: background-color 0.3s ease, box-shadow 0.3s ease;
     position: relative;
-    top: 10px;
+    top: 54px;
   }
 
   .call-waiter-button:hover {
