@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import "./Navbar.css";
 import "./styles.css";
 import logo from "./OaxacaLogo.png";
+import { useNavigate } from "react-router-dom"
 import { useState } from "react";
 import LoginPopup from './LoginPopup';
 
@@ -10,6 +11,17 @@ function Navbar() {
     const location = useLocation(); // Get current route
     const [showWaiterPopup, setShowWaiterPopup] = useState(false);
     const [showKitchenPopup, setShowKitchenPopup] = useState(false);
+    const navigate = useNavigate()
+
+    const handleWaiterLoginSuccess = (userData) => {
+        setShowWaiterPopup(false)
+        navigate("/waiter/menu")
+    }
+
+    const handleKitchenLoginSuccess = (userData) => {
+        setShowKitchenPopup(false)
+        navigate("/kitchen-staff")
+    }
 
     // Apply different navbar classes based on the page
     const navbarClass = location.pathname === "/menu" ? "navbar navbar-dark" : "navbar navbar-light";
@@ -65,7 +77,7 @@ function Navbar() {
                 title="Waiter Login"
                 role="waiter"
                 onClose={() => setShowWaiterPopup(false)} // Close on cancel
-                onLogin={() => setShowWaiterPopup(false)} // Close on login
+                onLogin={handleWaiterLoginSuccess}
             />
             )}
 
@@ -75,7 +87,7 @@ function Navbar() {
                 title="Kitchen Staff Login"
                 role="kitchen"
                 onClose={() => setShowKitchenPopup(false)} // Close on cancel
-                onLogin={() => setShowKitchenPopup(false)} // Close on login
+                onLogin={handleKitchenLoginSuccess}
             />
             )}
         </nav>
