@@ -22,8 +22,8 @@ import uk.ac.rhul.cs2810.model.MenuItem;
 import uk.ac.rhul.cs2810.repository.MenuItemRepository;
 
 /**
- * REST controller for managing menu items in a restaurant.
- * Provides operations to get, add, and delete menu items.
+ * REST controller for managing menu items in a restaurant. Provides operations to get, add, and
+ * delete menu items.
  */
 @RestController
 @RequestMapping("/menu")
@@ -53,19 +53,15 @@ public class MenuController {
    * @return the menu item, if found, or a 404 response if not found
    */
   @GetMapping("/{id}")
-  @Operation(
-          summary = "Get menu item by ID",
-          description = "Retrieves a specific menu item using its ID"
-  )
+  @Operation(summary = "Get menu item by ID",
+      description = "Retrieves a specific menu item using its ID")
   @ApiResponses({
-    @ApiResponse(responseCode = "200", description = "Successfully retrieved the menu item"),
-    @ApiResponse(responseCode = "404", description = "Menu item not found")
-  })
+      @ApiResponse(responseCode = "200", description = "Successfully retrieved the menu item"),
+      @ApiResponse(responseCode = "404", description = "Menu item not found")})
   public ResponseEntity<MenuItem> getMenuItemById(
-          @Parameter(description = "ID of the menu item to retrieve") @PathVariable Long id) {
+      @Parameter(description = "ID of the menu item to retrieve") @PathVariable Long id) {
     Optional<MenuItem> menuItem = menuItemRepository.findById(id);
-    return menuItem.map(ResponseEntity::ok)
-            .orElseGet(() -> ResponseEntity.notFound().build());
+    return menuItem.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
   }
 
   /**
@@ -75,10 +71,8 @@ public class MenuController {
    * @return a ResponseEntity containing the created MenuItem
    */
   @PostMapping
-  @Operation(
-          summary = "Add a new menu item",
-          description = "Creates a new menu item in the database"
-  )
+  @Operation(summary = "Add a new menu item",
+      description = "Creates a new menu item in the database")
   @ApiResponse(responseCode = "201", description = "Menu item created successfully")
   public ResponseEntity<MenuItem> createMenuItem(@RequestBody MenuItem newItem) {
     try {
@@ -88,12 +82,13 @@ public class MenuController {
       }
       if (newItem.getFilter() == null) {
         newItem.setFilter(""); // Default empty filter to avoid null errors
+      }
 
       if (newItem.getQuantity() == null) {
-        newItem.setQuantity(50); 
+        newItem.setQuantity(50);
       }
-      
-      }
+
+
       MenuItem savedItem = menuItemRepository.save(newItem);
       return ResponseEntity.status(HttpStatus.CREATED).body(savedItem);
     } catch (Exception e) {
@@ -108,14 +103,9 @@ public class MenuController {
    * @return a ResponseEntity indicating the outcome
    */
   @DeleteMapping("/{id}")
-  @Operation(
-          summary = "Delete a menu item",
-          description = "Removes a menu item from the database"
-  )
-  @ApiResponses({
-    @ApiResponse(responseCode = "204", description = "Menu item deleted successfully"),
-    @ApiResponse(responseCode = "404", description = "Menu item not found")
-  })
+  @Operation(summary = "Delete a menu item", description = "Removes a menu item from the database")
+  @ApiResponses({@ApiResponse(responseCode = "204", description = "Menu item deleted successfully"),
+      @ApiResponse(responseCode = "404", description = "Menu item not found")})
   public ResponseEntity<Void> deleteMenuItem(@PathVariable Long id) {
     if (!menuItemRepository.existsById(id)) {
       return ResponseEntity.notFound().build();
