@@ -7,6 +7,7 @@ export default function WaiterPage() {
   const [price, setPrice] = useState("");
   const [category, setCategory] = useState("Mains");
   const [filter, setFilter] = useState("");
+  const [quantity, setQuantity] = useState();
   const [status, setStatus] = useState("");
   const [menuItems, setMenuItems] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false); // State to toggle modal
@@ -45,6 +46,7 @@ export default function WaiterPage() {
           price: parseFloat(price) || 0.01,
           category: category,
           filter: filter || "",
+          quantity: Number(quantity) || 0
         }),
       });
 
@@ -58,6 +60,7 @@ export default function WaiterPage() {
       setPrice("");
       setCategory("Mains");
       setFilter("");
+      setQuantity("");
       fetchMenuItems();
       setIsModalOpen(false); // Close modal after submission
     } catch (error) {
@@ -136,6 +139,7 @@ export default function WaiterPage() {
                     className="form-input"
                     type="number"
                     step="0.01"
+                    min="0.00"
                     value={price}
                     onChange={(e) => setPrice(e.target.value)}
                     required
@@ -167,6 +171,19 @@ export default function WaiterPage() {
                     <option value="Vegetarian">Vegetarian</option>
                     <option value="Gluten-Free">Gluten-Free</option>
                   </select>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Quantity</label>
+                  <input
+                    className="form-input"
+                    type="number"
+                    step="0"
+                    min="0"
+                    value={quantity}
+                    onChange={(e) => setQuantity(Number(e.target.value))}
+                    required
+                  />
                 </div>
 
                 <button className="submit-button" type="submit">
