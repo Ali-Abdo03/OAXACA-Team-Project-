@@ -41,7 +41,8 @@ class MenuControllerTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.size()").value(2))
             .andExpect(jsonPath("$[0].name").value("Tacos al Pastor"))
-            .andExpect(jsonPath("$[1].name").value("Quesadilla"));
+            .andExpect(jsonPath("$[1].name").value("Quesadilla"))
+            .andExpect(jsonPath("$[1].quantity").value("50"));
   }
 
   @Test
@@ -73,11 +74,12 @@ class MenuControllerTest {
   void testAddMenuItem() throws Exception {
     mockMvc.perform(post("/menu")
                     .contentType(APPLICATION_JSON)
-                    .content("{\"name\": \"Enchiladas Verdes\", \"category\": \"Mains\", \"price\": 11.5, \"description\": \"Corn tortillas rolled with chicken and green sauce\", \"filter\": \"Gluten-Free\"}"))
+                    .content("{\"name\": \"Enchiladas Verdes\", \"category\": \"Mains\", \"price\": 11.5, \"description\": \"Corn tortillas rolled with chicken and green sauce\", \"filter\": \"Gluten-Free\",\"quantity\": 50}"))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.name").value("Enchiladas Verdes"))
             .andExpect(jsonPath("$.category").value("Mains"))
-            .andExpect(jsonPath("$.price").value(11.5));
+            .andExpect(jsonPath("$.price").value(11.5))
+            .andExpect(jsonPath("$.quantity").value(50));
   }
 
   @Test

@@ -49,9 +49,9 @@ public class MenuItemTest {
   @Test
   void testAddStockQuantity() {
     MenuItem menuItem = new MenuItem();
-    menuItem.setQuantity(0);
+    menuItem.setQuantity(1);
     menuItem.addStockQuantity(10);
-    assertEquals(10, menuItem.getQuantity());
+    assertEquals(11, menuItem.getQuantity());
   }
 
   @Test

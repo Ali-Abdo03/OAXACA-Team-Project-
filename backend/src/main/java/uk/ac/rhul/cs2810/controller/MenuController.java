@@ -88,9 +88,11 @@ public class MenuController {
       }
       if (newItem.getFilter() == null) {
         newItem.setFilter(""); // Default empty filter to avoid null errors
-      }
+
       if (newItem.getQuantity() == null) {
-        newItem.setQuantity(50);
+        newItem.setQuantity(50); 
+      }
+      
       }
       MenuItem savedItem = menuItemRepository.save(newItem);
       return ResponseEntity.status(HttpStatus.CREATED).body(savedItem);

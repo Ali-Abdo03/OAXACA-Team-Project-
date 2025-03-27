@@ -214,7 +214,7 @@ public class MenuItem {
    */
   public void setQuantity(Integer quantity) {
     if (quantity < 0) {
-      throw new IllegalArgumentException("cannot be negative");
+      throw new IllegalArgumentException("QUantity cannot be set negative");
     }
     this.quantity = quantity;
   }
