@@ -143,6 +143,14 @@ public class MenuItem {
     this.filter = filter;
   }
 
+  public String getImageUrl() {
+    return imageUrl;
+  }
+
+  public void setImageUrl(String imageUrl) {
+    this.imageUrl = imageUrl;
+  }
+
   /**
    * Decreasing the stock quantity of the menu item. 
    *
@@ -228,14 +236,4 @@ public class MenuItem {
     }
     this.quantity = quantity;
   }
-
-  public String getImageUrl() {
-    return imageUrl;
-  }
-
-  public void setImageUrl(String imageUrl) {
-    this.imageUrl = imageUrl;
-  }
-
-  
 }

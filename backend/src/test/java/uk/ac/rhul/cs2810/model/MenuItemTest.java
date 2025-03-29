@@ -32,13 +32,12 @@ public class MenuItemTest {
       assertEquals("Cheesy quesadilla with salsa", menuItem.getDescription());
       assertEquals(50, menuItem.getQuantity());
       assertEquals("image.jpg", menuItem.getImageUrl());
-
   }
 
   @Test
    void testEqualsAndHashCode() {
-      MenuItem item1 = new MenuItem("Burrito", MenuItem.Category.Mains, 10.00, "Chicken burrito with rice",50,null);
-      MenuItem item2 = new MenuItem("Burrito", MenuItem.Category.Mains, 10.00, "Chicken burrito with rice",50,null);
+      MenuItem item1 = new MenuItem("Burrito", MenuItem.Category.Mains, 10.00, "Chicken burrito with rice",50,"image.jpg");
+      MenuItem item2 = new MenuItem("Burrito", MenuItem.Category.Mains, 10.00, "Chicken burrito with rice",50,"image.jpg");
 
       assertEquals(item1, item2);
       assertEquals(item1.hashCode(), item2.hashCode());
@@ -48,7 +47,7 @@ public class MenuItemTest {
   void testToString() {
       MenuItem menuItem = new MenuItem("Taco", MenuItem.Category.Mains, 8.99, "Spicy beef taco",50,"image.jpg");
       assertTrue(menuItem.toString().contains("Taco"));
-      assertTrue(menuItem.toString().contains("imageUrl"));
+      assertTrue(menuItem.toString().contains("image.jpg"));
 
   }
 
@@ -70,6 +69,4 @@ public class MenuItemTest {
     });
     assertEquals("Stock's not available",Exception.getMessage(), "Exception message should be 'Stock's not available'");
   }
-
 }
-
