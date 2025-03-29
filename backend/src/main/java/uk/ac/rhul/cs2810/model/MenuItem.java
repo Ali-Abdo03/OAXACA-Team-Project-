@@ -43,6 +43,9 @@ public class MenuItem {
   @Column(name = "quantity")
   private Integer quantity;
 
+  @Column(name = "imageAddress")
+  private String imageUrl;
+
   /**
    * Enum representing different menu item categories.
    */
@@ -62,9 +65,10 @@ public class MenuItem {
    * @param description a description of the menu item
    * @param filter dietary tags for filtering (e.g., vegetarian, gluten-free)
    * @param quantity the quantity of the menu item
+   * @param imageUrl the imageUrl link for the menu item
    */
   public MenuItem(String name, Category category, double price, String description, String filter,
-      Integer quantity) {
+      Integer quantity, String imageUrl) {
 
     this.name = name;
     this.category = category;
@@ -72,6 +76,7 @@ public class MenuItem {
     this.description = description;
     this.filter = filter;
     this.quantity = quantity;
+    this.imageUrl = imageUrl;
   }
 
   /**
@@ -82,10 +87,12 @@ public class MenuItem {
    * @param price the price of the menu item
    * @param description a description of the menu item
    * @param quantity the quantity of menu item
+   * @param imageUrl the imageUrl link for the menu item
+
    */
   public MenuItem(String name, Category category, double price, String description,
-      Integer quantity) {
-    this(name, category, price, description, null, quantity);
+      Integer quantity, String imageUrl) {
+    this(name, category, price, description, null, quantity, imageUrl);
   }
 
   public Long getId() {
@@ -175,12 +182,14 @@ public class MenuItem {
             && Objects.equals(name, menuItem.name)
             && category == menuItem.category
             && Objects.equals(description, menuItem.description)
-        && Objects.equals(filter, menuItem.filter) && Objects.equals(quantity, menuItem.quantity);
+          && Objects.equals(filter, menuItem.filter) 
+          && Objects.equals(quantity, menuItem.quantity)
+          && Objects.equals(imageUrl, menuItem.imageUrl);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, name, category, price, description, filter, quantity);
+    return Objects.hash(id, name, category, price, description, filter, quantity, imageUrl);
   }
 
   @Override
@@ -192,7 +201,8 @@ public class MenuItem {
             + ", price=" + price
             + ", description='" + description + '\''
             + ", filter='" + filter + '\''
-            + ", quantity'" + quantity + '\''
+            + ", quantity=" + quantity
+            + ", imageUrl='" + imageUrl + '\''
             + '}';
   }
 
@@ -218,4 +228,14 @@ public class MenuItem {
     }
     this.quantity = quantity;
   }
+
+  public String getImageUrl() {
+    return imageUrl;
+  }
+
+  public void setImageUrl(String imageUrl) {
+    this.imageUrl = imageUrl;
+  }
+
+  
 }

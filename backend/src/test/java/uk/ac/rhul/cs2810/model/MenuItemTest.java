@@ -6,13 +6,14 @@ import static org.junit.jupiter.api.Assertions.*;
 public class MenuItemTest {
   @Test
   void testConstructorAndGetters() {
-    MenuItem menuItem = new MenuItem("Taco", MenuItem.Category.Mains, 8.99, "Spicy beef taco",50);
+    MenuItem menuItem = new MenuItem("Taco", MenuItem.Category.Mains, 8.99, "Spicy beef taco",50,"image.jpg");
 
       assertEquals("Taco", menuItem.getName());
       assertEquals(MenuItem.Category.Mains, menuItem.getCategory());
       assertEquals(8.99, menuItem.getPrice(), 0.01);
       assertEquals("Spicy beef taco", menuItem.getDescription());
       assertEquals(50, menuItem.getQuantity());
+      assertEquals("image.jpg", menuItem.getImageUrl());
   }
 
   @Test
@@ -23,18 +24,21 @@ public class MenuItemTest {
       menuItem.setPrice(7.50);
       menuItem.setDescription("Cheesy quesadilla with salsa");
       menuItem.setQuantity(50);
+      menuItem.setImageUrl("image.jpg");
 
       assertEquals("Quesadilla", menuItem.getName());
       assertEquals(MenuItem.Category.Mains, menuItem.getCategory());
       assertEquals(7.50, menuItem.getPrice(), 0.01);
       assertEquals("Cheesy quesadilla with salsa", menuItem.getDescription());
       assertEquals(50, menuItem.getQuantity());
+      assertEquals("image.jpg", menuItem.getImageUrl());
+
   }
 
   @Test
    void testEqualsAndHashCode() {
-      MenuItem item1 = new MenuItem("Burrito", MenuItem.Category.Mains, 10.00, "Chicken burrito with rice",50);
-      MenuItem item2 = new MenuItem("Burrito", MenuItem.Category.Mains, 10.00, "Chicken burrito with rice",50);
+      MenuItem item1 = new MenuItem("Burrito", MenuItem.Category.Mains, 10.00, "Chicken burrito with rice",50,null);
+      MenuItem item2 = new MenuItem("Burrito", MenuItem.Category.Mains, 10.00, "Chicken burrito with rice",50,null);
 
       assertEquals(item1, item2);
       assertEquals(item1.hashCode(), item2.hashCode());
@@ -42,8 +46,10 @@ public class MenuItemTest {
 
   @Test
   void testToString() {
-      MenuItem menuItem = new MenuItem("Taco", MenuItem.Category.Mains, 8.99, "Spicy beef taco",50);
+      MenuItem menuItem = new MenuItem("Taco", MenuItem.Category.Mains, 8.99, "Spicy beef taco",50,"image.jpg");
       assertTrue(menuItem.toString().contains("Taco"));
+      assertTrue(menuItem.toString().contains("imageUrl"));
+
   }
 
   @Test
