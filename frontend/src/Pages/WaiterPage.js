@@ -30,7 +30,7 @@ export default function WaiterPage() {
       console.error("Error fetching menu items:", error);
     }
   };
-
+  //Checking for valid url
   const isValidUrl = (imageUrlLink) => {
     try {
       new URL(imageUrlLink);
@@ -45,7 +45,7 @@ export default function WaiterPage() {
     setStatus("Sending...");
 
     const trimmedImageUrl = imageUrl.trim();
-    if (!trimmedImageUrl || !isValidUrl(trimmedImageUrl)) {
+    if (!trimmedImageUrl || !isValidUrl(trimmedImageUrl)) { //checks if url valid or empty to throw error message.
       setStatus("Please enter a URL, Cannot be empty field");
       return;
     }
