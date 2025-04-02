@@ -68,7 +68,7 @@ public class MenuController {
    * Adds a new menu item.
    *
    * @param newItem the MenuItem to be created
-   * @return a ResponseEntity containing the created MenuItem
+   * @return ResponseEntity containing the created MenuItem
    */
   @PostMapping
   @Operation(summary = "Add a new menu item",
