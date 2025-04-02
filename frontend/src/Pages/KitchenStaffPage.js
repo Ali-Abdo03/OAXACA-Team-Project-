@@ -41,10 +41,10 @@ const KitchenStaffPage = () => {
     // Fetch orders immediately
     fetchOrders()
 
-    // Refresh orders every second
-    const fetchInterval = setInterval(fetchOrders, 1000)
+    // Refresh orders at fixed time interval
+    const fetchInterval = setInterval(fetchOrders, 10000)
 
-    // Re-render every 10 seconds
+    // Re-render at fixed time interval
     const renderInterval = setInterval(() => {
       setTick((prev) => prev + 1)
     }, 10000)
