@@ -8,6 +8,7 @@ export default function WaiterPage() {
   const [category, setCategory] = useState("Mains");
   const [selectedFilters, setSelectedFilters] = useState([]); // <-- updated
   const [quantity, setQuantity] = useState();
+  const [imageUrl, setImageUrl] = useState("");
   const [status, setStatus] = useState("");
   const [menuItems, setMenuItems] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false); // State to toggle modal
@@ -30,9 +31,24 @@ export default function WaiterPage() {
     }
   };
 
+  const isValidUrl = (imageUrlLink) => {
+    try {
+      new URL(imageUrlLink);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setStatus("Sending...");
+
+    const trimmedImageUrl = imageUrl.trim();
+    if (!trimmedImageUrl || !isValidUrl(trimmedImageUrl)) {
+      setStatus("Please enter a URL, Cannot be empty field");
+      return;
+    }
 
     try {
       const response = await fetch("http://localhost:8080/menu", {
@@ -46,7 +62,8 @@ export default function WaiterPage() {
           price: parseFloat(price) || 0.01,
           category: category,
           filter: selectedFilters.join(","), // <-- updated
-          quantity: Number(quantity) || 0
+          quantity: Number(quantity) || 0,
+          imageUrl: imageUrl.trim(),
         }),
       });
 
@@ -61,6 +78,7 @@ export default function WaiterPage() {
       setCategory("Mains");
       setSelectedFilters([]); // <-- updated
       setQuantity("");
+      setImageUrl("");
       fetchMenuItems();
       setIsModalOpen(false); // Close modal after submission
     } catch (error) {
@@ -205,6 +223,15 @@ export default function WaiterPage() {
                     required
                   />
                 </div>
+                <div className="form-group">
+                  <label className="form-label">Image URL Address</label>
+                  <input
+                    className="form-input"
+                    type="url"
+                    value={imageUrl}
+                    onChange={(e) => setImageUrl(e.target.value)}
+                  />
+                </div>
 
                 <button className="submit-button" type="submit">
                   Add Menu Item
@@ -224,7 +251,10 @@ export default function WaiterPage() {
                 <th className="table-th">Name</th>
                 <th className="table-th">Price</th>
                 <th className="table-th">Filter</th>
+                <th className="table-th">Quantity</th>
                 <th className="table-th">Action</th>
+
+
               </tr>
             </thead>
             <tbody>
@@ -240,6 +270,7 @@ export default function WaiterPage() {
                     <td className="table-td">{item.name}</td>
                     <td className="table-td">£{item.price.toFixed(2)}</td>
                     <td className="table-td">{item.filter || "None"}</td>
+                    <td className="table-td">{item.quantity}</td>
                     <td className="table-td">
                       <button className="delete-button" onClick={() => handleDelete(item.id)}>
                         Delete
