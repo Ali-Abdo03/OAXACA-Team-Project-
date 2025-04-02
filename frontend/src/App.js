@@ -48,7 +48,6 @@ function App() {
                 <Routes>
                   <Route path="menu" element={<WaiterMenuPage />} />
                   <Route path="adjusting-menu" element={<WaiterPage />} /> {/* Redirect to WaiterPage */}
-                  <Route path="availability" element={<div>Availability Placeholder</div>} />
                   <Route path="status-of-orders" element={<OrderStatusPage/>} />
                   <Route path="notifications" element={<WaiterNotifications />} />
                 </Routes>
