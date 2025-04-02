@@ -1,12 +1,17 @@
 import React, { useState } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import "./styles.css";
 
 const WaiterDashboardLayout = ({ children }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const navigate = useNavigate();
 
   const toggleSidebar = () => {
     setIsSidebarOpen(!isSidebarOpen);
+  };
+
+  const handleLogout = () => {
+    navigate("/");
   };
 
   return (
@@ -71,6 +76,12 @@ const WaiterDashboardLayout = ({ children }) => {
             </NavLink>
           </li>
         </ul>
+        <div style={{ position: "absolute", bottom: "100px", left: "20px" }}>
+          <button className="logout-button" onClick={handleLogout}>
+            Logout
+          </button>
+        </div>
+
       </div>
 
       {/* Main Content */}
