@@ -6,7 +6,7 @@ export default function WaiterPage() {
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
   const [category, setCategory] = useState("Mains");
-  const [filter, setFilter] = useState("");
+  const [selectedFilters, setSelectedFilters] = useState([]); // <-- updated
   const [quantity, setQuantity] = useState();
   const [status, setStatus] = useState("");
   const [menuItems, setMenuItems] = useState([]);
@@ -45,7 +45,7 @@ export default function WaiterPage() {
           description: description.trim() || "No description available",
           price: parseFloat(price) || 0.01,
           category: category,
-          filter: filter || "",
+          filter: selectedFilters.join(","), // <-- updated
           quantity: Number(quantity) || 0
         }),
       });
@@ -59,7 +59,7 @@ export default function WaiterPage() {
       setDescription("");
       setPrice("");
       setCategory("Mains");
-      setFilter("");
+      setSelectedFilters([]); // <-- updated
       setQuantity("");
       fetchMenuItems();
       setIsModalOpen(false); // Close modal after submission
@@ -87,6 +87,15 @@ export default function WaiterPage() {
 
   const handleLogout = () => {
     navigate("/");
+  };
+
+  const handleFilterChange = (e) => { // <-- added
+    const value = e.target.value;
+    setSelectedFilters((prev) =>
+      prev.includes(value)
+        ? prev.filter((v) => v !== value)
+        : [...prev, value]
+    );
   };
 
   return (
@@ -162,15 +171,28 @@ export default function WaiterPage() {
 
                 <div className="form-group">
                   <label className="form-label">Filter</label>
-                  <select
-                    className="form-select"
-                    value={filter}
-                    onChange={(e) => setFilter(e.target.value)}
-                  >
-                    <option value="">None</option>
-                    <option value="Vegetarian">Vegetarian</option>
-                    <option value="Gluten-Free">Gluten-Free</option>
-                  </select>
+                  <div className="filter-checkboxes" style={{ display: "flex", gap: "1rem" }}>
+                    <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", whiteSpace: "nowrap" }}>
+
+                      Vegetarian
+                      <input
+                        type="checkbox"
+                        value="Vegetarian"
+                        checked={selectedFilters.includes("Vegetarian")}
+                        onChange={handleFilterChange}
+                      />
+                    </label>
+                    <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", whiteSpace: "nowrap" }}>
+
+                      Gluten-Free
+                      <input
+                        type="checkbox"
+                        value="Gluten-Free"
+                        checked={selectedFilters.includes("Gluten-Free")}
+                        onChange={handleFilterChange}
+                      />
+                    </label>
+                  </div>
                 </div>
 
                 <div className="form-group">
