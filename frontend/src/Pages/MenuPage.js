@@ -86,8 +86,10 @@ const MenuPage = () => {
   }
 
   const filterItem = (item) => {
-    if (filter === "none") return true // Show all items
-    return item.filter && item.filter.includes(filter) // Check `filter` column in database
+    if (filter === "none") return true; // Show all items
+
+    const itemFilter = item.filter ? item.filter.toLowerCase() : "";
+    return itemFilter.includes(filter.toLowerCase());
   }
 
   // Merged handleCallWaiter function with backend integration
