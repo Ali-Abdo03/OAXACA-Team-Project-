@@ -50,15 +50,6 @@ const WaiterDashboardLayout = ({ children }) => {
           </li>
           <li>
             <NavLink
-              to="/waiter/availability"
-              className={({ isActive }) => (isActive ? "sidebar-link active" : "sidebar-link")}
-              onClick={() => console.log("Navigating to Availability")}
-            >
-              Availability
-            </NavLink>
-          </li>
-          <li>
-            <NavLink
               to="/waiter/status-of-orders"
               className={({ isActive }) => (isActive ? "sidebar-link active" : "sidebar-link")}
               onClick={() => console.log("Navigating to Status of Orders")}
