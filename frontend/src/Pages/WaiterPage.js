@@ -61,7 +61,11 @@ export default function WaiterPage() {
           description: description.trim() || "No description available",
           price: parseFloat(price) || 0.01,
           category: category,
+<<<<<<< HEAD
           filter: selectedFilters.join(","), // <-- updated
+=======
+          filter: filter || "",
+>>>>>>> d2b66f86 (#61 Updated menupage and waiterpage with new input field for image url which is then the first choice for finding menu item else getimagepath. Also quantity view in current menuitem table)
           quantity: Number(quantity) || 0,
           imageUrl: imageUrl.trim(),
         }),
