@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import WaiterDashboardLayout from "../components/WaiterDashboardLayout";
 import { useNavigate } from "react-router-dom";
+import "../components/DefaultMenuItemImage.png";
 
 const WaiterMenuPage = () => {
   const [menuItems, setMenuItems] = useState({});
@@ -105,7 +106,11 @@ const WaiterMenuPage = () => {
   const renderMenuItem = (item) => {
     return (
       <div key={item.id} className="menu-item">
-        <img src={getImagePath(item.name) || "/placeholder.svg"} alt={item.name} />
+        {item.imageUrl && item.imageUrl !== "" ? ( // Checks if there is url link and not empty to use the image url link for new added item but for old fixed menu item with the getImagePath for image.
+          <img src={item.imageUrl} alt={item.name} className="menu-item-image" onError={(e) => (e.target.src = "../components/DefaultMenuItemImage.png")} />
+        ) : (
+          <img src={getImagePath(item.name)} alt={item.name} className="menu-item-image" onError={(e) => (e.target.src = "../components/DefaultMenuItemImage.png")}/>
+        )}
         <div className="menu-content">
           <div className="menu-header">
             <h3>{item.name}</h3>
