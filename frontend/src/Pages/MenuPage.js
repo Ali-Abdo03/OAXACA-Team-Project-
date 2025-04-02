@@ -4,6 +4,7 @@ import { useState, useEffect, useContext } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
 import { CartContext } from "../CartContext"
 import TableNumberPopUp from "../components/TableNumberPopUp" 
+import "../components/DefaultMenuItemImage.png"; 
 
 const MenuPage = () => {
   const [menuItems, setMenuItems] = useState({})
@@ -129,7 +130,7 @@ const MenuPage = () => {
 
   const renderNutritionInfo = (item) => {
     const bgStyle = {
-      backgroundImage: `url(${getImagePath(item.name) || "/placeholder.png"})`,
+      backgroundImage: `url(${item.imageUrl || getImagePath(item.name)})`, //uses image url link first but if not then image path.
     }
 
     return (
@@ -186,7 +187,11 @@ const MenuPage = () => {
   const renderMenuItem = (item) => {
     return (
       <div key={item.id} className="menu-item">
-        <img src={getImagePath(item.name) || "/placeholder.svg"} alt={item.name} />
+        {item.imageUrl && item.imageUrl !== "" ? ( // Checks if there is url link and not empty to use the image url link for new added item but for old fixed menu item wiith the getImagePath for image.
+          <img src={item.imageUrl} alt={item.name} className="menu-item-image" onError={(e) => (e.target.src = "../components/DefaultMenuItemImage.png")} />
+        ) : (
+          <img src={getImagePath(item.name)} alt={item.name} className="menu-item-image" onError={(e) => (e.target.src = "../components/DefaultMenuItemImage.png")}/>
+        )}
         <div className="menu-content">
           <div className="menu-header">
             <h3>{item.name}</h3>
@@ -287,4 +292,3 @@ const MenuPage = () => {
 }
 
 export default MenuPage
-
