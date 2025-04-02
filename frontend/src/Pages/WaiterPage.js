@@ -103,9 +103,7 @@ export default function WaiterPage() {
       <div className="waiter-container">
         <div className="header">
           <h1 className="title">Current Menu Items</h1>
-          <button className="logout-button" onClick={handleLogout}>
-            Logout
-          </button>
+
         </div>
 
         <button className="open-modal-button" onClick={() => setIsModalOpen(true)}>
