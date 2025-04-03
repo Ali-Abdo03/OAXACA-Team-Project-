@@ -40,7 +40,7 @@ class PaymentControllerTest {
     // Setup default payment request
     paymentRequest = new PaymentRequest();
     paymentRequest.setToken("tok_visa");
-    paymentRequest.setAmount(1000L); // $10.00
+    paymentRequest.setAmount(1000L);
     paymentRequest.setOrderId(123L);
   }
 
