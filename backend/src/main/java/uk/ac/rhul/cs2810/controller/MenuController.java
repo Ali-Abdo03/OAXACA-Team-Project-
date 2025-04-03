@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import uk.ac.rhul.cs2810.model.MenuItem;
 import uk.ac.rhul.cs2810.repository.MenuItemRepository;
+
 /**
  * REST controller for managing menu items in a restaurant. Provides operations to get, add, and
  * delete menu items.
@@ -162,7 +163,8 @@ public class MenuController {
           // Error message if invalid value for certain field but still continue with other fields
           System.err.println("Invalid value for field " + key + ": " + value);
         }
-          }
+      }
+        
     });
     // Saves updated menu item to repository and also returns updated item.
     MenuItem updatedItem = menuItemRepository.save(menuItem);
