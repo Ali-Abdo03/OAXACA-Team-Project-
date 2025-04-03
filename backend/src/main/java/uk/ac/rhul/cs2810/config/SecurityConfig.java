@@ -2,15 +2,13 @@ package uk.ac.rhul.cs2810.config;
 
 import static org.springframework.security.config.Customizer.withDefaults;
 
-import java.util.Arrays;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
 
 /**
  * Configuration class for security settings.
@@ -30,31 +28,33 @@ public class SecurityConfig {
   public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
     http.csrf((csrf) -> csrf.disable()).cors(withDefaults());
     http.authorizeHttpRequests(auth -> auth
+        // H2 Console access
         .requestMatchers("/h2-console/**").permitAll()
-        .anyRequest().permitAll()) // .authenticated() to require login
+        
+        // Authentication endpoints
+        .requestMatchers("/api/auth/**").permitAll()
+        .requestMatchers("/auth/**").permitAll()
+        
+        // Menu endpoints
+        .requestMatchers(HttpMethod.GET, "/menu", "/menu/**").permitAll()
+        .requestMatchers(HttpMethod.POST, "/menu").permitAll()
+        
+        // Customer-facing order endpoints
+        .requestMatchers(HttpMethod.POST, "/orders").permitAll() // Allow customers to place orders
+        
+        // Waiter-facing order endpoints
+        // When implementing authentication, these would be restricted to waiters (role value 1)
+        .requestMatchers(HttpMethod.GET, "/orders", "/orders/**").permitAll()
+        .requestMatchers(HttpMethod.PUT, "/orders/**").permitAll()
+        
+        // For now, allow all requests (remove this line when implementing authentication)
+        .anyRequest().permitAll())
+        
+        // H2 Console frame options
         .headers(headers -> headers.frameOptions(
            HeadersConfigurer.FrameOptionsConfig::sameOrigin));
     return http.build();
   }
 
-  /**
-   * Configures Cross-Origin Resource Sharing (CORS) settings for the application.
-   * Allows all origins, headers, and methods without requiring credentials.
-   *
-   * @return a {@link CorsConfigurationSource} with the configured CORS settings
-   */
-  @Bean
-  public CorsConfigurationSource corsConfigurationSource() {
-    CorsConfiguration config = new CorsConfiguration();
-    config.setAllowedOriginPatterns(Arrays.asList("*"));
-    config.setAllowedHeaders(Arrays.asList("*"));
-    config.setAllowedMethods(Arrays.asList("*"));
-    config.setAllowCredentials(false);
-    config.applyPermitDefaultValues();
-
-    UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-    source.registerCorsConfiguration("/**", config);
-
-    return source;
-  }
 }
+

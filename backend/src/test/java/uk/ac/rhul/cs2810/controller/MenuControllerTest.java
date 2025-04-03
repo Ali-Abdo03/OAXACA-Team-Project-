@@ -11,9 +11,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import uk.ac.rhul.cs2810.model.MenuItem;
 import uk.ac.rhul.cs2810.model.MenuItem.Category;
 import uk.ac.rhul.cs2810.repository.MenuItemRepository;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.http.MediaType.APPLICATION_JSON;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -26,57 +26,118 @@ class MenuControllerTest {
   @Autowired
   private MenuItemRepository menuItemRepository;
 
-  /**
-   * Setup method that runs before each test.
-   * It clears the database to ensure tests run on a clean state.
-   */
   @BeforeEach
   void setUp() {
-    // Clear the database before each test to ensure clean data state
     menuItemRepository.deleteAll();
   }
 
-  /**
-   * Test for the GET /menu endpoint that fetches all menu items from the database.
-   */
   @Test
   void testGetAllMenuItems() throws Exception {
-    // Insert real data into the database before making the GET request
-    MenuItem item1 = new MenuItem("Tacos", Category.Mains, 7.2, "Mexican tacos");
-    MenuItem item2 = new MenuItem("Quesadilla", Category.Mains, 5.5, "Cheesy goodness");
+    MenuItem item1 = new MenuItem("Tacos al Pastor", Category.Mains, 8.5, "Traditional Mexican tacos with marinated pork", 50,"image.png");
+    MenuItem item2 = new MenuItem("Quesadilla", Category.Mains, 6.0, "Cheesy grilled tortilla with fillings", 50, "image.jpg");
     menuItemRepository.saveAll(Arrays.asList(item1, item2));
 
-    // Perform GET request to fetch all menu items from the database
     mockMvc.perform(get("/menu"))
-            .andExpect(status().isOk())  // Expect HTTP 200 OK
-            .andExpect(jsonPath("$.size()").value(2))  // Expect two items in the response
-            .andExpect(jsonPath("$[0].name").value("Tacos"))  // First item name
-            .andExpect(jsonPath("$[1].name").value("Quesadilla"));  // Second item name
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.size()").value(2))
+            .andExpect(jsonPath("$[0].name").value("Tacos al Pastor"))
+            .andExpect(jsonPath("$[1].name").value("Quesadilla"))
+            .andExpect(jsonPath("$[1].quantity").value("50"))
+            .andExpect(jsonPath("$[0].imageUrl").value ("image.png"))
+            .andExpect(jsonPath("$[1].imageUrl").value ("image.jpg"));
   }
 
-  /**
-   * Test for the GET /menu/{id} endpoint that fetches a single menu item by ID.
-   */
+  @Test
+  void testGetAllMenuItems_Empty() throws Exception {
+    mockMvc.perform(get("/menu"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.size()").value(0));  // Should return an empty list
+  }
+
   @Test
   void testGetMenuItemById() throws Exception {
-    // Insert a real menu item into the database
-    MenuItem item = new MenuItem("Burrito", Category.Mains, 9.5, "Stuffed burrito");
-    menuItemRepository.save(item);
+    MenuItem item = new MenuItem("Burrito de Carne Asada", Category.Mains, 10.0, "Large flour tortilla filled with grilled steak", 50,"image1.jpg");
+    item = menuItemRepository.save(item);
 
-    // Perform GET request to fetch the menu item by ID (use the ID of the inserted item)
     mockMvc.perform(get("/menu/" + item.getId()))
-            .andExpect(status().isOk())  // Expect HTTP 200 OK
-            .andExpect(jsonPath("$.name").value("Burrito"))  // Check the item name
-            .andExpect(jsonPath("$.category").value("Mains"));  // Check the item category
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.name").value("Burrito de Carne Asada"))
+            .andExpect(jsonPath("$.category").value("Mains"))
+            .andExpect(jsonPath("$.quantity").value("50"))
+            .andExpect(jsonPath("$.imageUrl").value("image1.jpg"));
+
+  }
+
+  @Test
+  void testGetMenuItemById_NotFound() throws Exception {
+    mockMvc.perform(get("/menu/99999"))
+            .andExpect(status().isNotFound());
+  }
+
+  @Test
+  void testAddMenuItem() throws Exception {
+    mockMvc.perform(post("/menu")
+                    .contentType(APPLICATION_JSON)
+                    .content("{\"name\": \"Enchiladas Verdes\", \"category\": \"Mains\", \"price\": 11.5, \"description\": \"Corn tortillas rolled with chicken and green sauce\", \"filter\": \"Gluten-Free\",\"quantity\": 50, \"imageUrl\": \"image.jpg\"}"))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.name").value("Enchiladas Verdes"))
+            .andExpect(jsonPath("$.category").value("Mains"))
+            .andExpect(jsonPath("$.price").value(11.5))
+            .andExpect(jsonPath("$.quantity").value(50))
+            .andExpect(jsonPath("$.imageUrl").value("image.jpg"));
+
+  }
+
+  @Test
+  void testAddMenuItem_BadRequest() throws Exception {
+    mockMvc.perform(post("/menu")
+                    .contentType(APPLICATION_JSON)
+                    .content("{}")) // Empty request body
+            .andExpect(status().isInternalServerError());
+  }
+
+  @Test
+  void testDeleteMenuItem() throws Exception {
+    MenuItem item = new MenuItem("Churros", Category.Sides, 5.0, "Mexican fried dough pastries with cinnamon sugar",50,"image.jpg");
+    item = menuItemRepository.save(item);
+
+    mockMvc.perform(delete("/menu/" + item.getId()))
+            .andExpect(status().isNoContent());
+
+    mockMvc.perform(get("/menu/" + item.getId()))
+            .andExpect(status().isNotFound());
+  }
+
+  @Test
+  void testDeleteMenuItem_NotFound() throws Exception {
+    mockMvc.perform(delete("/menu/99999"))
+            .andExpect(status().isNotFound());
   }
 
   /**
-   * Test for the GET /menu/{id} endpoint when an item with the given ID does not exist.
+   * Tests updating menu item fields to ensure specific fields are updated 
+   * while unchanged fields remain the same (not null).
+   *
+   * @throws Exception if update for menu item fields doesn't work 
    */
   @Test
-  void testGetMenuItemById_NotFound() throws Exception {
-    // Perform GET request for a non-existing menu item (ID 99999)
-    mockMvc.perform(get("/menu/99999"))
-            .andExpect(status().isNotFound());  // Expect HTTP 404 Not Found
-  }
+    void testUpdateMenuItemFields() throws Exception {
+        // Created and saved intial menu item
+        MenuItem menuItem = new MenuItem("Taco", Category.Mains, 7.0, "Taco", 50, "taco.jpg");
+        menuItem = menuItemRepository.save(menuItem);
+
+        //manual updating fields
+        String updateJson = "{\"name\": \"Taco Tuesday\", \"price\": 2.5, \"quantity\": 49}";
+        mockMvc.perform(patch("/menu/" + menuItem.getId())
+                        .contentType(APPLICATION_JSON)
+                        .content(updateJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(menuItem.getId()))
+                .andExpect(jsonPath("$.name").value("Taco Tuesday"))
+                .andExpect(jsonPath("$.price").value(2.5))
+                .andExpect(jsonPath("$.quantity").value(49))
+                .andExpect(jsonPath("$.description").value("Taco")) 
+                .andExpect(jsonPath("$.category").value("Mains")) 
+                .andExpect(jsonPath("$.imageUrl").value("taco.jpg")); 
+    }
 }

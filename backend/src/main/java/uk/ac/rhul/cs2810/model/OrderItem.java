@@ -1,153 +1,188 @@
 package uk.ac.rhul.cs2810.model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-
+import jakarta.persistence.Table;
 
 /**
- * The {@code OrderItem} class represents an item in an order including the menu item, quantity
- * ordered and its link to the {@code Order} and {@code MenuItem} entities. It is mapped to the
- * {@code OrderItems} table in the database.
+ * The {@code OrderItem} class represents an item in an order in the restaurant's order management
+ * system. It contains information about the item: quantity, price, associated menu item, and the
+ * order it belongs to. This class is mapped to the {@code order_item} table in the database.
  *
- * @author Albert Gurung
- * @version 1.0
+ * @author Restaurant Management System
+ * @version 1.1
  */
-
 @Entity
+@Table(name = "order_item")
 public class OrderItem {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
-  @ManyToOne
-  @JoinColumn(name = "order_id", nullable = false)
-  private Order order;
+  @Column(nullable = false)
+  private int quantity;
 
-  @ManyToOne
+  @Column(nullable = false)
+  private double price;
+
+  /**
+   * Flag indicating whether the item's availability has been confirmed by kitchen staff.
+   */
+  @Column(name = "availability_confirmed", nullable = false,
+      columnDefinition = "BOOLEAN DEFAULT FALSE")
+  private boolean availabilityConfirmed = false;
+
+  /**
+   * The menu item associated with this order item. This is a many-to-one relationship with
+   * MenuItem. The fetch type is set to EAGER to ensure the menu item is always loaded with the
+   * order item.
+   */
+  @ManyToOne(fetch = FetchType.EAGER)
   @JoinColumn(name = "menu_item_id", nullable = false)
   private MenuItem menuItem;
 
-  @Column(nullable = false)
-  private int quantity;
-  
-  @Column(nullable = false)
-  private double price;
-  
-  public double getPrice() {
-    return price;
-  }
-
-  public void setPrice(double price) {
-    this.price = price;
-  }
-
   /**
-   * Default OrderItem constructor for JPA.
+   * The order that this order item belongs to. This is a many-to-one relationship with Order. The
+   * fetch type is set to LAZY to improve performance when loading order items.
+   * JsonBackReference is used to handle the bidirectional relationship during JSON serialization.
    */
-  
-  public OrderItem() {
-  }
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "order_id", nullable = false)
+  @JsonBackReference
+  private Order order;
 
   /**
-   * Constructor to create a new {@code OrderItem} with specified values.
+   * Default constructor for OrderItem. Required by JPA.
+   */
+  public OrderItem() {}
+
+  /**
+   * Constructs an OrderItem with a specified menu item and quantity. The price is automatically set
+   * to the menu item's price.
    *
-   * @param menuItem the MenuItem for this item.
-   * @param quantity the quantity of the item ordered.
+   * @param menuItem the menu item
+   * @param quantity the quantity
    */
-  
-  public OrderItem(Order order, MenuItem menuItem, int quantity) {
-    this.order = order;
+  public OrderItem(MenuItem menuItem, int quantity) {
     this.menuItem = menuItem;
     this.quantity = quantity;
     this.price = menuItem.getPrice();
   }
 
   /**
-   * Get the ID of the order item.
+   * Gets the ID of this order item.
    *
-   * @return the ID of the order item.
+   * @return the ID
    */
-  
   public Long getId() {
     return id;
   }
 
   /**
-   * Set the ID of the order item.
+   * Sets the ID of this order item.
    *
-   * @param id the ID of the order item.
+   * @param id the ID to set
    */
-  
   public void setId(Long id) {
     this.id = id;
   }
 
   /**
-   * Get the Order for this item.
+   * Gets the quantity of this order item.
    *
-   * @return the Order for this item.
+   * @return the quantity
    */
-  
-  public Order getOrder() {
-    return order;
-  }
-
-  /**
-   * Set the Order for this item.
-   *
-   * @param order the Order for this item.
-   */
-  
-  public void setOrder(Order order) {
-    this.order = order;
-  }
-
-  /**
-   * Get the MenuItem for this order item.
-   *
-   * @return the MenuItem for this order item.
-   */
-  
-  public MenuItem getMenuItem() {
-    return menuItem;
-  }
-
-  /**
-   * Set the MenuItem for this order item.
-   *
-   * @param menuItem the MenuItem for this order item.
-   */
-  
-  public void setMenuItem(MenuItem menuItem) {
-    this.menuItem = menuItem;
-  }
-
-  /**
-   * Get the quantity of the item ordered.
-   *
-   * @return the quantity of the item.
-   */
-  
   public int getQuantity() {
     return quantity;
   }
 
   /**
-   * Set the quantity of the item ordered.
+   * Sets the quantity of this order item.
    *
-   * @param quantity the quantity to set of the menu item ordered.
+   * @param quantity the quantity to set
    */
-  
-  public void setQuantity(Integer quantity) {
-    if (quantity < 0) {
-      throw new IllegalArgumentException("Quantity cannot be negative");
-    }
+  public void setQuantity(int quantity) {
     this.quantity = quantity;
   }
+
+  /**
+   * Gets the price of this order item.
+   *
+   * @return the price
+   */
+  public double getPrice() {
+    return price;
+  }
+
+  /**
+   * Sets the price of this order item.
+   *
+   * @param price the price to set
+   */
+  public void setPrice(double price) {
+    this.price = price;
+  }
+
+  /**
+   * Gets the menu item associated with this order item.
+   *
+   * @return the menu item
+   */
+  public MenuItem getMenuItem() {
+    return menuItem;
+  }
+
+  /**
+   * Sets the menu item associated with this order item.
+   *
+   * @param menuItem the menu item to set
+   */
+  public void setMenuItem(MenuItem menuItem) {
+    this.menuItem = menuItem;
+  }
+
+  /**
+   * Gets the order that this order item belongs to.
+   *
+   * @return the order
+   */
+  public Order getOrder() {
+    return order;
+  }
+
+  /**
+   * Sets the order that this order item belongs to.
+   *
+   * @param order the order to set
+   */
+  public void setOrder(Order order) {
+    this.order = order;
+  }
+
+  /**
+   * Checks if the item's availability has been confirmed by kitchen staff.
+   *
+   * @return true if availability is confirmed, false otherwise
+   */
+  public boolean isAvailabilityConfirmed() {
+    return availabilityConfirmed;
+  }
+
+  /**
+   * Sets whether the item's availability has been confirmed by kitchen staff.
+   *
+   * @param availabilityConfirmed true if availability is confirmed, false otherwise
+   */
+  public void setAvailabilityConfirmed(boolean availabilityConfirmed) {
+    this.availabilityConfirmed = availabilityConfirmed;
+  }
 }
+

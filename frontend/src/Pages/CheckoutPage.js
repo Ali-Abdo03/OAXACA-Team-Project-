@@ -11,11 +11,16 @@ const CheckoutPage = () => {
         name: '',
         email: '',
         phone: '',
-        address: ''
+        tableNumber: ''
     });
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
+
+        // For tableNumber, only allow numeric input
+        if (name === 'tableNumber' && value !== '' && !/^\d+$/.test(value)) {
+            return; // Don't update state if input contains non-numeric characters
+        }
         setCustomerInfo(prev => ({
             ...prev,
             [name]: value
@@ -42,10 +47,18 @@ const CheckoutPage = () => {
         }
 
         try {
+            const orderItems = cart.map(item=> ({
+                menuItem:{
+                    id: item.id
+                },
+                quantity :item.quantity || 1,
+                
+            }));
             const orderData = {
-                customerInfo,
-                items: cart,
-                totalAmount: getTotal(),
+                tableNumber: parseInt(customerInfo.tableNumber),
+                totalPrice: getTotal(),
+                items: orderItems,
+                status:"PENDING",
                 orderDate: new Date().toISOString()
             };
 
@@ -178,16 +191,18 @@ const CheckoutPage = () => {
                       </div>
 
                       <div className="form-group">
-                          <label className="form-label" htmlFor="address">
-                              Delivery Address
+                          <label className="form-label" htmlFor="tableNumber">
+                              Table Number
                           </label>
-                          <textarea
-                              id="address"
-                              name="address"
-                              value={customerInfo.address}
+                          <input
+                              type="text"
+                              id="tableNumber"
+                              name="tableNumber"
+                              value={customerInfo.tableNumber}
                               onChange={handleInputChange}
                               required
-                              rows="3"
+                              pattern="[0-9]*"
+                              inputMode="numeric"
                               className="form-input"
                           />
                       </div>

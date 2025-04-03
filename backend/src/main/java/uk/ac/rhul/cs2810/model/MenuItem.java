@@ -20,7 +20,9 @@ public class MenuItem {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @Column(name = "id", nullable = false, updatable = false)
   private Long id;
+
 
   @Column(nullable = false)
   private String name;
@@ -37,6 +39,12 @@ public class MenuItem {
 
   @Column(length = 255)
   private String filter;
+
+  @Column(name = "quantity")
+  private Integer quantity;
+
+  @Column(name = "imageAddress")
+  private String imageUrl;
 
   /**
    * Enum representing different menu item categories.
@@ -56,13 +64,19 @@ public class MenuItem {
    * @param price the price of the menu item
    * @param description a description of the menu item
    * @param filter dietary tags for filtering (e.g., vegetarian, gluten-free)
+   * @param quantity the quantity of the menu item
+   * @param imageUrl the imageUrl link for the menu item
    */
-  public MenuItem(String name, Category category, double price, String description, String filter) {
+  public MenuItem(String name, Category category, double price, String description, String filter,
+      Integer quantity, String imageUrl) {
+
     this.name = name;
     this.category = category;
     this.price = price;
     this.description = description;
     this.filter = filter;
+    this.quantity = quantity;
+    this.imageUrl = imageUrl;
   }
 
   /**
@@ -72,9 +86,13 @@ public class MenuItem {
    * @param category the category of the menu item
    * @param price the price of the menu item
    * @param description a description of the menu item
+   * @param quantity the quantity of menu item
+   * @param imageUrl the imageUrl link for the menu item
+
    */
-  public MenuItem(String name, Category category, double price, String description) {
-    this(name, category, price, description, null);
+  public MenuItem(String name, Category category, double price, String description,
+      Integer quantity, String imageUrl) {
+    this(name, category, price, description, null, quantity, imageUrl);
   }
 
   public Long getId() {
@@ -125,6 +143,39 @@ public class MenuItem {
     this.filter = filter;
   }
 
+  public String getImageUrl() {
+    return imageUrl;
+  }
+
+  public void setImageUrl(String imageUrl) {
+    this.imageUrl = imageUrl;
+  }
+
+  /**
+   * Decreasing the stock quantity of the menu item. 
+   *
+   * @param quantity the quantity 
+   * @throws IllegalArgumentException if there isn't enough existing stock to be reduced.
+   */
+
+  public void decreaseStockQuantity(Integer quantity) {
+    if (quantity > this.quantity) {
+      throw new IllegalArgumentException("Stock's not available");
+    }
+    this.quantity -= quantity;
+  }
+
+  /**
+   * Adding stock quantity to the current stock of menuitem.
+   *
+   * @param quantity the quantity
+   */
+
+  public void addStockQuantity(Integer quantity) {
+    this.quantity += quantity;
+  }
+
+
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -139,12 +190,14 @@ public class MenuItem {
             && Objects.equals(name, menuItem.name)
             && category == menuItem.category
             && Objects.equals(description, menuItem.description)
-            && Objects.equals(filter, menuItem.filter);
+          && Objects.equals(filter, menuItem.filter) 
+          && Objects.equals(quantity, menuItem.quantity)
+          && Objects.equals(imageUrl, menuItem.imageUrl);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, name, category, price, description, filter);
+    return Objects.hash(id, name, category, price, description, filter, quantity, imageUrl);
   }
 
   @Override
@@ -156,6 +209,31 @@ public class MenuItem {
             + ", price=" + price
             + ", description='" + description + '\''
             + ", filter='" + filter + '\''
+            + ", quantity=" + quantity
+            + ", imageUrl='" + imageUrl + '\''
             + '}';
+  }
+
+  /**
+   * Gets stock quantity of menu item.
+   *
+   * @return quantity the quantity
+   */
+  public Integer getQuantity() {
+    return quantity;
+  }
+
+  /**
+   * Sets the stock quantity of menuitem. 
+   * If quantity is trying to be set negative then throws exception.
+   *
+   * @param quantity the quantity
+   * @throws IllegalArgumentException if the provided quantity is negative.
+   */
+  public void setQuantity(Integer quantity) {
+    if (quantity < 0) {
+      throw new IllegalArgumentException("Quantity cannot be set negative");
+    }
+    this.quantity = quantity;
   }
 }

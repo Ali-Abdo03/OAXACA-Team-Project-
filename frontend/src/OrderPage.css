@@ -56,6 +56,41 @@
   background-position: center;
 }
 
+.kitchen {
+  /* Background for the waiter side */
+  background-image: url("../public/kitchen.png");
+  background-size: cover;
+  background-position: center;
+}
+
+.kitchen h2 {
+  font-size: 2.5rem;
+  margin-bottom: 20px;
+  color: #008037;
+  font-weight: bold;
+}
+
+.kitchen p {
+  font-size: 1.35rem;
+  line-height: 1.6;
+  margin-bottom: 30px;
+  color: dark black;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+  font-family: Arial, sans-serif;
+
+  padding: 5px;
+  line-height: 1.5;
+  background-color: rgba(255, 255, 255, 0.5);
+  background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0));
+}
+
+.kitchen .button {
+  background-color: #008037;
+}
+
+.kitchen .button:hover {
+  background-color: #00662a;
+}
 
 .homepage .restaurant-name {
   color: #ffffff !important; /* Force white text for "Oaxaca" */
@@ -196,8 +231,8 @@ padding: 5px;
 
 .callwaiter {
     position: absolute;
-    top: 70px;
-    right: 680px;
+    top: 50px;
+    right: 5px;
     display: flex;
     align-items: center;
     justify-content: center; 
@@ -215,7 +250,7 @@ padding: 5px;
     cursor: pointer;
     transition: background-color 0.3s ease, box-shadow 0.3s ease;
     position: relative;
-    top: 10px;
+    top: 54px;
   }
 
   .call-waiter-button:hover {
@@ -256,4 +291,6 @@ padding: 5px;
   .side {
     height: 400px;
   }
+
+  
 }
