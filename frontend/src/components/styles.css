@@ -29,6 +29,23 @@
   z-index: 1000;
 }
 
+  /*Update button styling for waiter page*/
+
+.update-button {
+  background-color: #4caf50;
+  padding: 8px 8px;
+  border: 2px;
+  margin-bottom: 3px;
+  border-radius: 5px;
+  cursor: pointer;
+  color: white;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background-color 0.3s ease;
+
+}
+
+
 /* MODAL CONTAINER */
 .modal-content {
   background: white;
