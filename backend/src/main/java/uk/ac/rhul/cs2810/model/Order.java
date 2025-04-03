@@ -11,9 +11,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * The {@code Order} class represents an order in the restaurant's order management system. It
@@ -33,6 +30,17 @@ public class Order {
 
   @Column(nullable = false)
   private String orderDate;
+
+  @Column(nullable = false)
+  private boolean paid = false;
+
+  public boolean isPaid() {
+    return paid;
+  }
+
+  public void setPaid(boolean paid) {
+    this.paid = paid;
+  }
 
   /**
    * Enum that represents the status of an order.
@@ -129,6 +137,7 @@ public class Order {
    *
    * @return the id
    */
+
   public Long getId() {
     return id;
   }
@@ -147,6 +156,7 @@ public class Order {
    *
    * @return the orderDate
    */
+
   public String getOrderDate() {
     return orderDate;
   }
@@ -156,6 +166,7 @@ public class Order {
    *
    * @param orderDate the orderDate to set
    */
+
   public void setOrderDate(String orderDate) {
     this.orderDate = orderDate;
   }
