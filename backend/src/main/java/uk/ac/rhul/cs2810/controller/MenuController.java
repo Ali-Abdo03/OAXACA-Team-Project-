@@ -118,50 +118,55 @@ public class MenuController {
   }
 
   /**
- * Updates specific fields of a menu item.
- *
- * @param id the ID of the menu item to update.
- * @param fields map containing the fields to update and their new values.
- * @return ResponseEntity menu item with the updated menu item if successful otherwise a 404 Not Found response if the item does not exist.
- */
+   * Updates specific fields of a menu item.
+   *
+   * @param id the ID of the menu item to update.
+   * @param fields map containing the fields to update and their new values.
+   * @return ResponseEntity menu item with the updated menu item if successful otherwise a 404 Not
+   *         Found response if the item does not exist.
+   */
 
   @PatchMapping("/{id}")
-    @Operation(summary = "Update menu item fields", description = "Updates a menu item with the provided fields")
-    @ApiResponses({@ApiResponse(responseCode = "200", description = "Menu item updated successfully"), @ApiResponse(responseCode = "404", description = "Menu item not found")})
-    public ResponseEntity<MenuItem> updateMenuItemFields(@PathVariable Long id, @RequestBody Map<String, Object> fields) {
+  @Operation(summary = "Update menu item fields",
+      description = "Updates a menu item with the provided fields")
+  @ApiResponses({@ApiResponse(responseCode = "200", description = "Menu item updated successfully"),
+      @ApiResponse(responseCode = "404", description = "Menu item not found")})
+  public ResponseEntity<MenuItem> updateMenuItemFields(@PathVariable Long id,
+      @RequestBody Map<String, Object> fields) {
 
-      Optional<MenuItem> optMenuItem = menuItemRepository.findById(id);
-      
-      // CHecks if menu item exists otherwise returns not found
-      if (!optMenuItem.isPresent()) {
-          return ResponseEntity.notFound().build();
-      }
-      MenuItem menuItem = optMenuItem.get();
-      
-      // Goes through menu item fields and updates them from the field key representing field name and value is what you want to update to 
-      fields.forEach((key, value) -> {
-          Field field = ReflectionUtils.findField(MenuItem.class, key);
-          if (field != null) {
-              field.setAccessible(true);
-              try { // Edge case
-                  if (field.getType() == MenuItem.Category.class && value instanceof String) {
-                      ReflectionUtils.setField(field, menuItem, MenuItem.Category.valueOf((String) value));
-                  } else if (key.equals("price") && value instanceof Number) {
-                      ReflectionUtils.setField(field, menuItem, ((Number) value).floatValue());
-                  } else if (key.equals("quantity") && value instanceof Number) {
-                      ReflectionUtils.setField(field, menuItem, ((Number) value).intValue());
-                  } else {
-                      ReflectionUtils.setField(field, menuItem, value);
-                  }
-              } catch (IllegalArgumentException e) {
-                  // Error message if invalid value for certain field but still  continue with other fields
-                  System.err.println("Invalid value for field " + key + ": " + value);
-              }
+    Optional<MenuItem> optMenuItem = menuItemRepository.findById(id);
+
+    // CHecks if menu item exists otherwise returns not found
+    if (!optMenuItem.isPresent()) {
+      return ResponseEntity.notFound().build();
+    }
+    MenuItem menuItem = optMenuItem.get();
+
+    // Goes through menu item fields and updates them from the field key representing field name and
+    // value is what you want to update to
+    fields.forEach((key, value) -> {
+      Field field = ReflectionUtils.findField(MenuItem.class, key);
+      if (field != null) {
+        field.setAccessible(true);
+        try { // Edge case
+          if (field.getType() == MenuItem.Category.class && value instanceof String) {
+            ReflectionUtils.setField(field, menuItem, MenuItem.Category.valueOf((String) value));
+          } else if (key.equals("price") && value instanceof Number) {
+            ReflectionUtils.setField(field, menuItem, ((Number) value).floatValue());
+          } else if (key.equals("quantity") && value instanceof Number) {
+            ReflectionUtils.setField(field, menuItem, ((Number) value).intValue());
+          } else {
+            ReflectionUtils.setField(field, menuItem, value);
           }
-      });
-      // Saves updated menu item to repository and also returns updated item.
-      MenuItem updatedItem = menuItemRepository.save(menuItem);
-      return ResponseEntity.ok(updatedItem);
+        } catch (IllegalArgumentException e) {
+          // Error message if invalid value for certain field but still continue with other fields
+          System.err.println("Invalid value for field " + key + ": " + value);
+        }
+          }
+    });
+    // Saves updated menu item to repository and also returns updated item.
+    MenuItem updatedItem = menuItemRepository.save(menuItem);
+    return ResponseEntity.ok(updatedItem);
   }
 
 }
