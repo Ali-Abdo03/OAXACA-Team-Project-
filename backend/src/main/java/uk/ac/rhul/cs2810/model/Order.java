@@ -1,5 +1,8 @@
 package uk.ac.rhul.cs2810.model;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -10,9 +13,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * The {@code Order} class represents an order in the restaurant's order management system. It
@@ -32,21 +32,32 @@ public class Order {
 
   @Column(nullable = false)
   private String orderDate;
-  
+
+  @Column(nullable = false)
+  private boolean paid = false;
+
+  public boolean isPaid() {
+    return paid;
+  }
+
+  public void setPaid(boolean paid) {
+    this.paid = paid;
+  }
+
   /**
    * Enum that represents the status of an order.
    */
   public enum OrderStatus {
     PENDING, PREPARING, READY, COMPLETED, CANCELLED
   }
-  
+
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
   private OrderStatus status;
-  
+
   @Column(nullable = false)
   private double totalPrice;
-  
+
   public double getTotalPrice() {
     return totalPrice;
   }
@@ -54,10 +65,10 @@ public class Order {
   public void setTotalPrice(double totalPrice) {
     this.totalPrice = totalPrice;
   }
-  
+
   @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
   private List<OrderItem> items = new ArrayList<>();
-  
+
   public List<OrderItem> getItems() {
     return items;
   }
@@ -65,11 +76,10 @@ public class Order {
   public void setItems(List<OrderItem> items) {
     this.items = items;
   }
- 
+
   /**
-   * Default constructor for Order.
-   * Initializes order date to the current time, sets status to PENDING, 
-   * and sets total price to 0.0.
+   * Default constructor for Order. Initializes order date to the current time, sets status to
+   * PENDING, and sets total price to 0.0.
    */
   public Order() {
     this.orderDate = LocalDateTime.now().toString();
@@ -78,8 +88,8 @@ public class Order {
   }
 
   /**
-   * Constructs an Order with a specified order date and list of order items.
-   * Initializes the order status to PENDING and sets the total price to 0.0.
+   * Constructs an Order with a specified order date and list of order items. Initializes the order
+   * status to PENDING and sets the total price to 0.0.
    *
    * @param orderDate the date of the order
    * @param items the list of order items
@@ -90,7 +100,7 @@ public class Order {
     this.status = OrderStatus.PENDING;
     this.totalPrice = 0.0;
   }
-  
+
   public Order(String orderDate) {
     this.orderDate = orderDate;
   }
@@ -100,7 +110,7 @@ public class Order {
    *
    * @return the id
    */
-  
+
   public Long getId() {
     return id;
   }
@@ -110,7 +120,7 @@ public class Order {
    *
    * @param id the id to set
    */
-  
+
   public void setId(Long id) {
     this.id = id;
   }
@@ -120,7 +130,7 @@ public class Order {
    *
    * @return the orderDate
    */
-  
+
   public String getOrderDate() {
     return orderDate;
   }
@@ -130,7 +140,7 @@ public class Order {
    *
    * @param orderDate the orderDate to set
    */
-  
+
   public void setOrderDate(String orderDate) {
     this.orderDate = orderDate;
   }
