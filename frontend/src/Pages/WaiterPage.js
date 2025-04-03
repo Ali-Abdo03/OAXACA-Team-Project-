@@ -8,8 +8,8 @@ export default function WaiterPage() {
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
   const [category, setCategory] = useState("Mains");
-  const [selectedFilters, setSelectedFilters] = useState([]);
-  const [quantity, setQuantity] = useState(); // <-- updated
+  const [selectedFilters, setSelectedFilters] = useState([]); // <-- updated
+  const [quantity, setQuantity] = useState(); 
   const [imageUrl, setImageUrl] = useState("");
   const [status, setStatus] = useState("");
   const [menuItems, setMenuItems] = useState([]);
@@ -138,7 +138,6 @@ export default function WaiterPage() {
 
 
   }
-
 
     try { //Getting existing menu item field values 
       const response = await fetch(`http://localhost:8080/menu/${updateItem.id}`, {

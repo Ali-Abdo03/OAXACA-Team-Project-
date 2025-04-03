@@ -113,4 +113,31 @@ class MenuControllerTest {
     mockMvc.perform(delete("/menu/99999"))
             .andExpect(status().isNotFound());
   }
+
+  /**
+   * Tests updating menu item fields to ensure specific fields are updated 
+   * while unchanged fields remain the same (not null).
+   *
+   * @throws Exception if update for menu item fields doesn't work 
+   */
+  @Test
+    void testUpdateMenuItemFields() throws Exception {
+        // Created and saved intial menu item
+        MenuItem menuItem = new MenuItem("Taco", Category.Mains, 7.0, "Taco", 50, "taco.jpg");
+        menuItem = menuItemRepository.save(menuItem);
+
+        //manual updating fields
+        String updateJson = "{\"name\": \"Taco Tuesday\", \"price\": 2.5, \"quantity\": 49}";
+        mockMvc.perform(patch("/menu/" + menuItem.getId())
+                        .contentType(APPLICATION_JSON)
+                        .content(updateJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(menuItem.getId()))
+                .andExpect(jsonPath("$.name").value("Taco Tuesday"))
+                .andExpect(jsonPath("$.price").value(2.5))
+                .andExpect(jsonPath("$.quantity").value(49))
+                .andExpect(jsonPath("$.description").value("Taco")) 
+                .andExpect(jsonPath("$.category").value("Mains")) 
+                .andExpect(jsonPath("$.imageUrl").value("taco.jpg")); 
+    }
 }

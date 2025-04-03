@@ -30,7 +30,7 @@ import uk.ac.rhul.cs2810.repository.MenuItemRepository;
  */
 @RestController
 @RequestMapping("/menu")
-@CrossOrigin(origins = "http://localhost:3001")
+@CrossOrigin(origins = "http://localhost:3000")
 @Tag(name = "Menu", description = "Restaurant Menu Management API")
 public class MenuController {
 
